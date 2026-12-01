@@ -1099,10 +1099,6 @@
             "named": true
           },
           {
-            "type": "false",
-            "named": false
-          },
-          {
             "type": "for_expression",
             "named": true
           },
@@ -1115,20 +1111,8 @@
             "named": true
           },
           {
-            "type": "null",
-            "named": false
-          },
-          {
-            "type": "true",
-            "named": false
-          },
-          {
             "type": "type_expression",
             "named": true
-          },
-          {
-            "type": "undefined",
-            "named": false
           },
           {
             "type": "while_expression",

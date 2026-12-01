@@ -934,7 +934,7 @@ function packedField($, defaultValue = blank()) {
 
 function namedContainerField($) {
   return seq(
-    field('name', choice($.identifier, $._reserved_identifier, alias($.builtin_type, $.identifier))),
+    field('name', choice($.identifier, alias(choice($.builtin_type, $._reserved_identifier), $.identifier))),
     alias($._declaration_name_colon, ':'),
     field('type', typeExpression($)),
   );

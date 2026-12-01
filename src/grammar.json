@@ -464,14 +464,19 @@
                             "name": "identifier"
                           },
                           {
-                            "type": "SYMBOL",
-                            "name": "_reserved_identifier"
-                          },
-                          {
                             "type": "ALIAS",
                             "content": {
-                              "type": "SYMBOL",
-                              "name": "builtin_type"
+                              "type": "CHOICE",
+                              "members": [
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "builtin_type"
+                                },
+                                {
+                                  "type": "SYMBOL",
+                                  "name": "_reserved_identifier"
+                                }
+                              ]
                             },
                             "named": true,
                             "value": "identifier"
@@ -630,14 +635,19 @@
                         "name": "identifier"
                       },
                       {
-                        "type": "SYMBOL",
-                        "name": "_reserved_identifier"
-                      },
-                      {
                         "type": "ALIAS",
                         "content": {
-                          "type": "SYMBOL",
-                          "name": "builtin_type"
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "builtin_type"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_reserved_identifier"
+                            }
+                          ]
                         },
                         "named": true,
                         "value": "identifier"
@@ -743,14 +753,19 @@
                         "name": "identifier"
                       },
                       {
-                        "type": "SYMBOL",
-                        "name": "_reserved_identifier"
-                      },
-                      {
                         "type": "ALIAS",
                         "content": {
-                          "type": "SYMBOL",
-                          "name": "builtin_type"
+                          "type": "CHOICE",
+                          "members": [
+                            {
+                              "type": "SYMBOL",
+                              "name": "builtin_type"
+                            },
+                            {
+                              "type": "SYMBOL",
+                              "name": "_reserved_identifier"
+                            }
+                          ]
                         },
                         "named": true,
                         "value": "identifier"

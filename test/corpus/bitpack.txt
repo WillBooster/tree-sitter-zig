@@ -320,8 +320,8 @@ const T = bitpack union { bitpack: u8 };
 Bitpack fields accept quoted keywords and primitive names
 ================================================================================
 
-const S = bitpack struct { @"bitpack": u8, bitpack_size: u8 };
-const U = bitpack union { @"return": u8, u8: u8 };
+const S = bitpack struct { @"bitpack": u8, bitpack_size: u8, true: u8 };
+const U = bitpack union { @"return": u8, u8: u8, null: u8 };
 const P = packed struct { @"bitpack": u8 };
 
 --------------------------------------------------------------------------------
@@ -331,11 +331,13 @@ const P = packed struct { @"bitpack": u8 };
     (identifier)
     (struct_declaration
       (container_field (identifier (string_content)) (builtin_type))
+      (container_field (identifier) (builtin_type))
       (container_field (identifier) (builtin_type))))
   (variable_declaration
     (identifier)
     (union_declaration
       (container_field (identifier (string_content)) (builtin_type))
+      (container_field (identifier) (builtin_type))
       (container_field (identifier) (builtin_type))))
   (variable_declaration
     (identifier)
