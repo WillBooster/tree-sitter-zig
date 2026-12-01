@@ -124,3 +124,48 @@ Packed fields cannot override alignment
 const T = packed union { value: u8 align(2) };
 
 --------------------------------------------------------------------------------
+
+================================================================================
+Packed container fields keep computed types and surrounding declarations
+================================================================================
+
+const S = bitpack struct { const A = u8; x: (A) = 0, comptime {} };
+const U = packed union { x: Type: { break :Type u8; } };
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (struct_declaration
+      (variable_declaration (identifier) (builtin_type))
+      (container_field (identifier) (parenthesized_expression (identifier)) (integer))
+      (comptime_declaration (block))))
+  (variable_declaration
+    (identifier)
+    (union_declaration
+      (container_field
+        (identifier)
+        (labeled_type_expression
+          (block_label (identifier))
+          (block
+            (expression_statement
+              (break_expression (break_label (identifier)) (builtin_type)))))))))
+
+================================================================================
+Bitpack declarations cannot split a field group
+:error
+================================================================================
+
+const S = bitpack struct { x: u8, const a = 0; y: u8 };
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Bitpack union fields cannot have a value clause
+:error
+================================================================================
+
+const U = bitpack union { x: u8 = 0 };
+
+--------------------------------------------------------------------------------

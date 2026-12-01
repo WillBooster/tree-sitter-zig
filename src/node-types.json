@@ -1077,15 +1077,11 @@
             "named": true
           },
           {
-            "type": "error_set_declaration",
-            "named": true
-          },
-          {
             "type": "if_type_expression",
             "named": true
           },
           {
-            "type": "primary_type_expression",
+            "type": "type_expression",
             "named": true
           }
         ]

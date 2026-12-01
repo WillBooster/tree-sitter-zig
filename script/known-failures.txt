@@ -79,6 +79,7 @@ examples/zig/test/cases/compile_errors/implicit_semicolon-while-continue_express
 examples/zig/test/cases/compile_errors/implicit_semicolon-while-continue_statement.zig
 examples/zig/test/cases/compile_errors/implicit_semicolon-while_expression.zig
 examples/zig/test/cases/compile_errors/implicit_semicolon-while_statement.zig
+examples/zig/test/cases/compile_errors/invalid_comptime_fields.zig
 examples/zig/test/cases/compile_errors/invalid_empty_unicode_escape.zig
 examples/zig/test/cases/compile_errors/invalid_exponent_in_float_literal-1.zig
 examples/zig/test/cases/compile_errors/invalid_exponent_in_float_literal-2.zig
