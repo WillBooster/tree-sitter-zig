@@ -2225,7 +2225,7 @@ static const TSLexerMode ts_lex_modes[] = {
 
 static const uint8_t ts_lex_mode_ids[STATE_COUNT] = {
   0, 1, 2, 2, 3, 2, 2, 2, 1, 2, 2, 2, 1, 1, 4, 4, 
-  1, 2, 2, 1, 2, 5, 2, 1, 1, 4, 1, 1, 1, 1, 6, 1, 
+  1, 2, 2, 1, 2, 2, 5, 1, 1, 4, 1, 1, 1, 1, 6, 1, 
   1, 2, 1, 2, 2, 1, 4, 5, 1, 7, 1, 1, 2, 2, 2, 2, 
   1, 1, 2, 2, 2, 1, 2, 2, 2, 1, 8, 3, 2, 3, 2, 2, 
   1, 4, 8, 1, 3, 1, 1, 1, 2, 4, 4, 1, 2, 2, 2, 1, 
@@ -3715,6 +3715,12 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [sym_comment] = ACTIONS(39),
   },
   [STATE(21)] = {
+    [ts_builtin_sym_end] = ACTIONS(32874),
+    [anon_sym_SLASH_SLASH_SLASH] = ACTIONS(106),
+    [anon_sym_SLASH_SLASH_BANG] = ACTIONS(32874),
+    [sym_comment] = ACTIONS(39),
+  },
+  [STATE(22)] = {
     [ts_builtin_sym_end] = ACTIONS(32817),
     [anon_sym_COMMA] = ACTIONS(32817),
     [anon_sym_EQ] = ACTIONS(32817),
@@ -3732,12 +3738,6 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
     [anon_sym_SLASH_SLASH_BANG] = ACTIONS(32817),
     [sym_comment] = ACTIONS(39),
     [sym__declaration_name_colon] = ACTIONS(32817),
-  },
-  [STATE(22)] = {
-    [ts_builtin_sym_end] = ACTIONS(32874),
-    [anon_sym_SLASH_SLASH_SLASH] = ACTIONS(106),
-    [anon_sym_SLASH_SLASH_BANG] = ACTIONS(32874),
-    [sym_comment] = ACTIONS(39),
   },
   [STATE(23)] = {
     [sym__identifier] = ACTIONS(107),
@@ -9381,7 +9381,7 @@ static const uint16_t ts_parse_table[LARGE_STATE_COUNT][TOKEN_COUNT] = {
 
 static const uint16_t ts_small_parse_table[] = {
   [0] =
-    20, 22, 163, 83, 8, 8, 85, 152, 82, 8, 27, 15, 8, 239, 150, 42, 
+    20, 21, 163, 83, 8, 8, 85, 152, 82, 8, 27, 15, 8, 239, 150, 42, 
     115, 18, 76, 6, 6, 6, 6, 7, 284, 23, 23, 23, 23, 23, 343, 118, 
     23, 23, 23, 275, 121, 140, 671, 140, 672, 119, 405, 1121, 1122, 888, 916, 51, 
     18, 256, 1706, 585, 561, 1833, 18, 18, 18, 399, 148, 69, 18, 18, 18, 18, 
@@ -9639,7 +9639,7 @@ static const uint16_t ts_small_parse_table[] = {
     2, 3, 0, 32768, 7481, 126, 0, 4, 0, 65312, 31855, 15, 8190, 0, 1, 0, 
     36, 
   [4025] =
-    4008, 0, 20, 22, 8, 8, 85, 8, 15, 8, 65, 76, 6, 6, 6, 6, 
+    4008, 0, 20, 21, 8, 8, 85, 8, 15, 8, 65, 76, 6, 6, 6, 6, 
     89, 172, 6, 1641, 89, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 
     7, 7, 1652, 1652, 7, 549, 6, 6, 60, 6, 6, 6, 305, 6, 39, 65535, 
     65535, 8, 237, 
@@ -18378,7 +18378,7 @@ static const uint32_t ts_parse_actions[] = {
   [0] = ACTION_LIST(0),
   [1] = ACTION_LIST(1) | RECOVER(),
   [2] = ACTION_LIST(1) | REDUCE(1159),
-  [3] = ACTION_LIST(1) | SHIFT(21),
+  [3] = ACTION_LIST(1) | SHIFT(22),
   [4] = ACTION_LIST(1) | SHIFT(259),
   [5] = ACTION_LIST(1) | SHIFT(306),
   [6] = ACTION_LIST(1) | SHIFT(443),
