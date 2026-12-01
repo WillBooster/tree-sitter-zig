@@ -99,8 +99,7 @@ module.exports = grammar({
   word: $ => $._identifier,
 
   reserved: {
-    global: _ => [],
-    bitpack_field: _ => ['bitpack'],
+    global: _ => ['bitpack'],
   },
 
   rules: {
@@ -110,11 +109,7 @@ module.exports = grammar({
 
     _packed_struct_members: $ => packedContainerMembers($, alias($._packed_struct_field, $.container_field)),
 
-    _bitpack_struct_members: $ => packedContainerMembers($, alias($._bitpack_struct_field, $.container_field)),
-
     _packed_union_members: $ => packedContainerMembers($, alias($._packed_union_field, $.container_field)),
-
-    _bitpack_union_members: $ => packedContainerMembers($, alias($._bitpack_union_field, $.container_field)),
 
     test_declaration: $ => seq(
       optional('pub'),
@@ -135,13 +130,9 @@ module.exports = grammar({
       optional($.byte_alignment),
     ),
 
-    _packed_struct_field: $ => packedField($, $.identifier, optional(seq('=', $.expression))),
+    _packed_struct_field: $ => packedField($, optional(seq('=', $.expression))),
 
-    _bitpack_struct_field: $ => packedField($, alias($._bitpack_field_identifier, $.identifier), optional(seq('=', $.expression))),
-
-    _packed_union_field: $ => packedField($, $.identifier),
-
-    _bitpack_union_field: $ => packedField($, alias($._bitpack_field_identifier, $.identifier)),
+    _packed_union_field: $ => packedField($),
 
     variable_declaration: $ => seq(
       optional('pub'),
@@ -243,8 +234,10 @@ module.exports = grammar({
       '}',
     ),
 
+    _packed_layout: _ => choice('packed', 'bitpack'),
+
     struct_declaration: $ => choice(
-      packedContainer('struct', seq('(', $.expression, ')'), $._packed_struct_members, $._bitpack_struct_members),
+      containerBody(seq($._packed_layout, 'struct', optional(seq('(', $.expression, ')'))), $._packed_struct_members),
       containerBody(
         seq(optional('extern'), 'struct'),
         $._container_members,
@@ -269,7 +262,7 @@ module.exports = grammar({
     _union_backing: $ => seq(alias($._union_backing_open, '('), $.expression, ')'),
 
     union_declaration: $ => choice(
-      packedContainer('union', $._union_backing, $._packed_union_members, $._bitpack_union_members),
+      containerBody(seq($._packed_layout, 'union', optional($._union_backing)), $._packed_union_members),
       containerBody(
         choice(
           seq('extern', 'union'),
@@ -739,7 +732,7 @@ module.exports = grammar({
 
     anonymous_struct_initializer: $ => seq('.', $.initializer_list),
 
-    struct_initializer: $ => prec(-1, seq($.primary_type_expression, $.initializer_list)),
+    struct_initializer: $ => prec(-1, seq($.type_expression, $.initializer_list)),
 
     initializer_list: $ => seq(
       '{',
@@ -859,11 +852,7 @@ module.exports = grammar({
 
     builtin_identifier: _ => /@[A-Za-z_][A-Za-z0-9_]*/,
 
-    identifier: $ => choice($._identifier, 'bitpack', $._quoted_identifier),
-
-    _bitpack_field_identifier: $ => choice(reserved('bitpack_field', $._identifier), $._quoted_identifier),
-
-    _quoted_identifier: $ => seq('@', $._string),
+    identifier: $ => choice($._identifier, seq('@', $._string)),
     _identifier: _ => /[A-Za-z_][A-Za-z0-9_]*/,
     _reserved_identifier: _ => choice(
       'undefined',
@@ -926,25 +915,18 @@ function containerField($, fieldHead, alignment = blank()) {
   )));
 }
 
-function packedContainer(kind, backing, packedMembers, bitpackMembers) {
-  return choice(
-    containerBody(seq('packed', kind, optional(backing)), packedMembers),
-    containerBody(seq('bitpack', kind, optional(backing)), bitpackMembers),
-  );
-}
-
 function containerBody(header, members) {
   return seq(header, '{', optional(members), '}');
 }
 
 
-function packedField($, identifier, defaultValue = blank()) {
-  return prec.right(prec.dynamic(1, seq(namedContainerField($, identifier), defaultValue)));
+function packedField($, defaultValue = blank()) {
+  return prec.right(prec.dynamic(1, seq(namedContainerField($), defaultValue)));
 }
 
-function namedContainerField($, identifier = $.identifier) {
+function namedContainerField($) {
   return seq(
-    field('name', choice(identifier, $._reserved_identifier, alias($.builtin_type, $.identifier))),
+    field('name', choice($.identifier, $._reserved_identifier, alias($.builtin_type, $.identifier))),
     alias($._declaration_name_colon, ':'),
     field('type', typeExpression($)),
   );

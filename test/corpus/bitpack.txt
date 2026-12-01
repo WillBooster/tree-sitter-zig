@@ -72,22 +72,31 @@ const S = struct(u8) { field: u8 };
 --------------------------------------------------------------------------------
 
 ================================================================================
-Bitpack as an identifier
+Quoted bitpack identifiers
 ================================================================================
 
-const bitpack = 1;
-const X = bitpack;
-const T = struct { bitpack: u8 };
+const @"bitpack" = 1;
+const X = @"bitpack";
+const T = struct { @"bitpack": u8 };
 
 --------------------------------------------------------------------------------
 
 (source_file
-  (variable_declaration (identifier) (integer))
-  (variable_declaration (identifier) (identifier))
+  (variable_declaration (identifier (string_content)) (integer))
+  (variable_declaration (identifier) (identifier (string_content)))
   (variable_declaration
     (identifier)
     (struct_declaration
-      (container_field (identifier) (builtin_type)))))
+      (container_field (identifier (string_content)) (builtin_type)))))
+
+================================================================================
+Bitpack is reserved as a bare identifier
+:error
+================================================================================
+
+const bitpack = 1;
+
+--------------------------------------------------------------------------------
 
 ================================================================================
 Bitpack struct requires a named field
@@ -313,7 +322,7 @@ Bitpack field names accept quotes and longer names
 
 const S = bitpack struct { @"bitpack": u8, bitpack_size: u8 };
 const U = bitpack union { @"bitpack": u8, bitpack_size: u8 };
-const P = packed struct { bitpack: u8 };
+const P = packed struct { @"bitpack": u8 };
 
 --------------------------------------------------------------------------------
 
@@ -331,7 +340,7 @@ const P = packed struct { bitpack: u8 };
   (variable_declaration
     (identifier)
     (struct_declaration
-      (container_field (identifier) (builtin_type)))))
+      (container_field (identifier (string_content)) (builtin_type)))))
 
 ================================================================================
 Loop types compose with arrays and function returns
@@ -363,3 +372,55 @@ const T = bitpack struct { x: @Int(.unsigned, @bitSizeOf([1]while (false) unreac
                 (array_type
                   (integer)
                   (while_expression (boolean) (builtin_type)))))))))))
+
+================================================================================
+Bitpack field defaults can initialize grouped and labeled types
+================================================================================
+
+const Flags = bitpack struct { code: u8 };
+const Header = bitpack struct {
+  first: Flags = (Flags){ .code = 1 },
+  second: Flags = Pick: { break :Pick Flags; }{ .code = 2 },
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (struct_declaration (container_field (identifier) (builtin_type))))
+  (variable_declaration
+    (identifier)
+    (struct_declaration
+      (container_field
+        (identifier)
+        (identifier)
+        (struct_initializer
+          (parenthesized_expression (identifier))
+          (initializer_list (field_initializer (identifier) (integer)))))
+      (container_field
+        (identifier)
+        (identifier)
+        (struct_initializer
+          (labeled_type_expression
+            (block_label (identifier))
+            (block (expression_statement (break_expression (break_label (identifier)) (identifier)))))
+          (initializer_list (field_initializer (identifier) (integer))))))))
+
+================================================================================
+Bitpack struct backing types reserve bitpack
+:error
+================================================================================
+
+const T = bitpack struct(widths.bitpack) { value: u8 };
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Bitpack union backing types reserve bitpack
+:error
+================================================================================
+
+const T = bitpack union(widths.bitpack) { value: u8 };
+
+--------------------------------------------------------------------------------

@@ -41,10 +41,10 @@ exceptions:
 - Zero-bit integers `u0` and `i0` are builtin types.
 - Structs and unions accept `packed`, `extern`, or the `bitpack` layout modifier from Zig 0.18 development builds.
   Packed and bitpack containers accept an optional parenthesized backing type and one contiguous group of named fields
-  without `comptime` or alignment overrides. Packed and bitpack structs accept field defaults. A field named `bitpack` in a
-  bitpack layout uses the quoted identifier `@"bitpack"`. An unmodified union accepts a parenthesized tag. Enums accept
-  an optional backing type. Enums and opaque declarations have no layout modifier, and opaque declarations have no
-  backing type.
+  without `comptime` or alignment overrides. Packed and bitpack structs accept field defaults. This grammar reserves
+  `bitpack` as Zig 0.18 does. Use `@"bitpack"` for an identifier with that spelling. An unmodified union accepts a
+  parenthesized tag. Enums accept an optional backing type. Enums and opaque declarations have no layout modifier, and
+  opaque declarations have no backing type.
 - Quoted identifiers such as `@"hello world"` expose their content directly inside `identifier`, without a nested
   `string` node.
 - Boolean negation is a `unary_expression`. Inferred error unions (`!T`) occur only in function return types;
