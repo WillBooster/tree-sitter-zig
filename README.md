@@ -24,6 +24,7 @@ exceptions:
   tree-sitter CLI 0.24, lets that token continue the expression instead, on a range without an end: a call, an index,
   a field access, a binary expression, and so on. tree-sitter CLI 0.27 generates this fork's reading from the same
   grammar. This generator difference applies only to those `for`-loop range ends.
+- The names `true`, `false`, `null`, and `undefined` can label blocks in statements and expressions or name parameters.
 - Labeled blocks used as indices or slice bounds retain their `block_label` inside the expression,
   instead of splitting the label colon into an index and a sentinel.
 - A NUL character inside a token such as a string or a comment is part of that token, where upstream's lexer reports
