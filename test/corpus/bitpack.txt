@@ -246,3 +246,89 @@ const U = bitpack union { value: ([1]type{u8})[0] };
               (array_type (integer) (builtin_type))
               (initializer_list (builtin_type))))
           (integer))))))
+
+================================================================================
+Bitpack field types accept labeled and nested loops
+================================================================================
+
+const T = bitpack struct {
+  x: scan: for (0..1) |_| (break :scan u8) else u16,
+  y: if (true) while (false) unreachable else u8 else u8,
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (struct_declaration
+      (container_field
+        (identifier)
+        (for_expression
+          (block_label (identifier))
+          (range_expression (integer) (integer))
+          (payload (identifier))
+          (parenthesized_expression
+            (break_expression (break_label (identifier)) (builtin_type)))
+          (builtin_type)))
+      (container_field
+        (identifier)
+        (if_type_expression
+          (boolean)
+          (while_expression (boolean) (builtin_type))
+          (builtin_type))))))
+
+================================================================================
+A bitpack union header cannot start with an enum declaration
+:error
+================================================================================
+
+const T = bitpack union( // selects an enum tag
+  enum { x }
+) { x: u8 };
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Bitpack struct field names reserve bitpack
+:error
+================================================================================
+
+const T = bitpack struct { bitpack: u8 };
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Bitpack union field names reserve bitpack
+:error
+================================================================================
+
+const T = bitpack union { bitpack: u8 };
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Bitpack field names accept quotes and longer names
+================================================================================
+
+const S = bitpack struct { @"bitpack": u8, bitpack_size: u8 };
+const U = bitpack union { @"bitpack": u8, bitpack_size: u8 };
+const P = packed struct { bitpack: u8 };
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (struct_declaration
+      (container_field (identifier (string_content)) (builtin_type))
+      (container_field (identifier) (builtin_type))))
+  (variable_declaration
+    (identifier)
+    (union_declaration
+      (container_field (identifier (string_content)) (builtin_type))
+      (container_field (identifier) (builtin_type))))
+  (variable_declaration
+    (identifier)
+    (struct_declaration
+      (container_field (identifier) (builtin_type)))))

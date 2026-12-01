@@ -5,6 +5,7 @@ enum TokenType {
     EMPTY_DOC_COMMENT_CONTENT,
     ERROR_SENTINEL,
     DECLARATION_NAME_COLON,
+    UNION_BACKING_OPEN,
 };
 
 void *tree_sitter_zig_external_scanner_create(void) { return NULL; }
@@ -25,9 +26,18 @@ void tree_sitter_zig_external_scanner_deserialize(void *payload, const char *buf
 
 static inline bool at_eof(const TSLexer *lexer) { return lexer->lookahead == 0 && lexer->eof(lexer); }
 
+static bool is_whitespace(int32_t character) {
+    return character == ' ' || character == '\t' || character == '\n' || character == '\r' ||
+           character == '\f';
+}
+
+static bool is_identifier_continue(int32_t character) {
+    return (character >= 'A' && character <= 'Z') || (character >= 'a' && character <= 'z') ||
+           (character >= '0' && character <= '9') || character == '_';
+}
+
 static bool scan_declaration_name_colon(TSLexer *lexer) {
-    while (lexer->lookahead == ' ' || lexer->lookahead == '\t' || lexer->lookahead == '\n' ||
-           lexer->lookahead == '\r' || lexer->lookahead == '\f') {
+    while (is_whitespace(lexer->lookahead)) {
         lexer->advance(lexer, true);
     }
     if (lexer->lookahead != ':') return false;
@@ -36,10 +46,37 @@ static bool scan_declaration_name_colon(TSLexer *lexer) {
     return true;
 }
 
+static bool union_header_starts_with_enum(TSLexer *lexer) {
+    for (;;) {
+        while (is_whitespace(lexer->lookahead)) lexer->advance(lexer, false);
+        if (lexer->lookahead != '/') break;
+        lexer->advance(lexer, false);
+        if (lexer->lookahead != '/') return false;
+        while (lexer->lookahead != '\n' && !at_eof(lexer)) lexer->advance(lexer, false);
+    }
+    for (const char *character = "enum"; *character != '\0'; character++) {
+        if (lexer->lookahead != *character) return false;
+        lexer->advance(lexer, false);
+    }
+    return !is_identifier_continue(lexer->lookahead);
+}
+
+static bool scan_union_backing_open(TSLexer *lexer) {
+    while (is_whitespace(lexer->lookahead)) lexer->advance(lexer, true);
+    if (lexer->lookahead != '(') return false;
+    lexer->advance(lexer, false);
+    lexer->mark_end(lexer);
+    // A leading enum selects the tagged-union header before Zig parses an expression.
+    if (union_header_starts_with_enum(lexer)) return false;
+    lexer->result_symbol = UNION_BACKING_OPEN;
+    return true;
+}
+
 bool tree_sitter_zig_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     (void)payload;
     if (valid_symbols[ERROR_SENTINEL]) return false;
     if (valid_symbols[DECLARATION_NAME_COLON]) return scan_declaration_name_colon(lexer);
+    if (valid_symbols[UNION_BACKING_OPEN]) return scan_union_backing_open(lexer);
     if (!valid_symbols[DOC_COMMENT_CONTENT] && !valid_symbols[EMPTY_DOC_COMMENT_CONTENT]) {
         return false;
     }
