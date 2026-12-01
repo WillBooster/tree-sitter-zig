@@ -84,6 +84,7 @@ module.exports = grammar({
 
   precedences: $ => [
     [$.container_field, $.type_expression],
+    [$.container_field, $.comptime_type_expression],
     [$._variable_declaration_expression_statement, $.assignment_expression],
     [$._variable_declaration_expression_statement, $._single_assignment_expression],
   ],
@@ -130,7 +131,7 @@ module.exports = grammar({
 
     container_field: $ => containerField(
       $,
-      choice(namedContainerField($), field('name', containerFieldType($))),
+      choice(namedContainerField($), field('name', typeExpression($))),
       optional($.byte_alignment),
     ),
 
@@ -215,14 +216,12 @@ module.exports = grammar({
       optional($.link_section),
       optional($.calling_convention),
       field('type', choice(
-        $.type_expression,
-        $.if_type_expression,
-        $.comptime_type_expression,
+        typeExpression($),
         alias($._inferred_error_union_type, $.error_union_type),
       )),
     ),
 
-    _inferred_error_union_type: $ => prec.right(-1, seq('!', field('ok', $.type_expression))),
+    _inferred_error_union_type: $ => prec.right(-1, seq('!', field('ok', typeExpression($)))),
 
     parameters: $ => seq('(', optionalCommaSep($.parameter), ')'),
 
@@ -439,7 +438,7 @@ module.exports = grammar({
       ']',
       choice($.string, $.multiline_string),
       '(',
-      choice(seq('->', $.type_expression), $.identifier),
+      choice(seq('->', typeExpression($)), $.identifier),
       ')',
     ),
     asm_input: $ => seq(':', optionalCommaSep($.asm_input_item), optional($.asm_clobbers)),
@@ -642,7 +641,7 @@ module.exports = grammar({
     anyframe_type: $ => prec(1, seq(
       'anyframe',
       '->',
-      $.type_expression,
+      typeExpression($),
     )),
 
     slice_type: $ => prec.right(1, seq(
@@ -659,7 +658,7 @@ module.exports = grammar({
         'volatile',
         'allowzero',
       )),
-      choice($.type_expression, $.if_type_expression),
+      typeExpression($),
     )),
 
     pointer_type: $ => prec.right(1, seq(
@@ -685,7 +684,7 @@ module.exports = grammar({
         'volatile',
         'allowzero',
       )),
-      choice($.type_expression, $.if_type_expression),
+      typeExpression($),
     )),
 
     array_type: $ => prec(1, seq(
@@ -693,13 +692,13 @@ module.exports = grammar({
       $.expression,
       optional(seq(':', $.expression)),
       ']',
-      choice($.type_expression, $.if_type_expression),
+      typeExpression($),
     )),
 
     error_union_type: $ => prec.right(2, seq(
       field('error', $.type_expression),
       '!',
-      field('ok', $.type_expression),
+      field('ok', typeExpression($)),
     )),
 
     field_expression: $ => prec(PREC.MEMBER, seq(
@@ -760,7 +759,7 @@ module.exports = grammar({
 
     labeled_type_expression: $ => seq($.block_label, $.block),
 
-    comptime_type_expression: $ => seq('comptime', $.type_expression),
+    comptime_type_expression: $ => seq('comptime', typeExpression($)),
 
     if_type_expression: $ => prec.right(seq(
       $._if_prefix,
@@ -940,24 +939,14 @@ function containerBody(header, members) {
 
 
 function packedField($, identifier, defaultValue = blank()) {
-  const type = typeExpression($);
-  return prec.right(prec.dynamic(1, seq(namedContainerField($, type, identifier), defaultValue)));
+  return prec.right(prec.dynamic(1, seq(namedContainerField($, identifier), defaultValue)));
 }
 
-function namedContainerField($, type = containerFieldType($), identifier = $.identifier) {
+function namedContainerField($, identifier = $.identifier) {
   return seq(
     field('name', choice(identifier, $._reserved_identifier, alias($.builtin_type, $.identifier))),
     alias($._declaration_name_colon, ':'),
-    field('type', type),
-  );
-}
-
-function containerFieldType($) {
-  return choice(
-    $.primary_type_expression,
-    $.if_type_expression,
-    $.comptime_type_expression,
-    $.error_set_declaration,
+    field('type', typeExpression($)),
   );
 }
 

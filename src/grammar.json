@@ -764,7 +764,7 @@
                         "members": [
                           {
                             "type": "SYMBOL",
-                            "name": "primary_type_expression"
+                            "name": "type_expression"
                           },
                           {
                             "type": "SYMBOL",
@@ -775,8 +775,22 @@
                             "name": "comptime_type_expression"
                           },
                           {
-                            "type": "SYMBOL",
-                            "name": "error_set_declaration"
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_for_type_expression"
+                            },
+                            "named": true,
+                            "value": "for_expression"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_while_type_expression"
+                            },
+                            "named": true,
+                            "value": "while_expression"
                           }
                         ]
                       }
@@ -791,7 +805,7 @@
                     "members": [
                       {
                         "type": "SYMBOL",
-                        "name": "primary_type_expression"
+                        "name": "type_expression"
                       },
                       {
                         "type": "SYMBOL",
@@ -802,8 +816,22 @@
                         "name": "comptime_type_expression"
                       },
                       {
-                        "type": "SYMBOL",
-                        "name": "error_set_declaration"
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_for_type_expression"
+                        },
+                        "named": true,
+                        "value": "for_expression"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_while_type_expression"
+                        },
+                        "named": true,
+                        "value": "while_expression"
                       }
                     ]
                   }
@@ -1785,16 +1813,39 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "SYMBOL",
-                "name": "type_expression"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "if_type_expression"
-              },
-              {
-                "type": "SYMBOL",
-                "name": "comptime_type_expression"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "type_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "if_type_expression"
+                  },
+                  {
+                    "type": "SYMBOL",
+                    "name": "comptime_type_expression"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_for_type_expression"
+                    },
+                    "named": true,
+                    "value": "for_expression"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_while_type_expression"
+                    },
+                    "named": true,
+                    "value": "while_expression"
+                  }
+                ]
               },
               {
                 "type": "ALIAS",
@@ -1824,8 +1875,39 @@
             "type": "FIELD",
             "name": "ok",
             "content": {
-              "type": "SYMBOL",
-              "name": "type_expression"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "type_expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "if_type_expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "comptime_type_expression"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_for_type_expression"
+                  },
+                  "named": true,
+                  "value": "for_expression"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_while_type_expression"
+                  },
+                  "named": true,
+                  "value": "while_expression"
+                }
+              ]
             }
           }
         ]
@@ -3647,8 +3729,39 @@
                   "value": "->"
                 },
                 {
-                  "type": "SYMBOL",
-                  "name": "type_expression"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "type_expression"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "if_type_expression"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "comptime_type_expression"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_for_type_expression"
+                      },
+                      "named": true,
+                      "value": "for_expression"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_while_type_expression"
+                      },
+                      "named": true,
+                      "value": "while_expression"
+                    }
+                  ]
                 }
               ]
             },
@@ -6102,8 +6215,39 @@
             "value": "->"
           },
           {
-            "type": "SYMBOL",
-            "name": "type_expression"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "type_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "if_type_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "comptime_type_expression"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_for_type_expression"
+                },
+                "named": true,
+                "value": "for_expression"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_while_type_expression"
+                },
+                "named": true,
+                "value": "while_expression"
+              }
+            ]
           }
         ]
       }
@@ -6185,6 +6329,28 @@
               {
                 "type": "SYMBOL",
                 "name": "if_type_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "comptime_type_expression"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_for_type_expression"
+                },
+                "named": true,
+                "value": "for_expression"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_while_type_expression"
+                },
+                "named": true,
+                "value": "while_expression"
               }
             ]
           }
@@ -6337,6 +6503,28 @@
               {
                 "type": "SYMBOL",
                 "name": "if_type_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "comptime_type_expression"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_for_type_expression"
+                },
+                "named": true,
+                "value": "for_expression"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_while_type_expression"
+                },
+                "named": true,
+                "value": "while_expression"
               }
             ]
           }
@@ -6392,6 +6580,28 @@
               {
                 "type": "SYMBOL",
                 "name": "if_type_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "comptime_type_expression"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_for_type_expression"
+                },
+                "named": true,
+                "value": "for_expression"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_while_type_expression"
+                },
+                "named": true,
+                "value": "while_expression"
               }
             ]
           }
@@ -6420,8 +6630,39 @@
             "type": "FIELD",
             "name": "ok",
             "content": {
-              "type": "SYMBOL",
-              "name": "type_expression"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "type_expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "if_type_expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "comptime_type_expression"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_for_type_expression"
+                  },
+                  "named": true,
+                  "value": "for_expression"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_while_type_expression"
+                  },
+                  "named": true,
+                  "value": "while_expression"
+                }
+              ]
             }
           }
         ]
@@ -6884,8 +7125,39 @@
           "value": "comptime"
         },
         {
-          "type": "SYMBOL",
-          "name": "type_expression"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "type_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "if_type_expression"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "comptime_type_expression"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_for_type_expression"
+              },
+              "named": true,
+              "value": "for_expression"
+            },
+            {
+              "type": "ALIAS",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_while_type_expression"
+              },
+              "named": true,
+              "value": "while_expression"
+            }
+          ]
         }
       ]
     },
@@ -8209,6 +8481,16 @@
       {
         "type": "SYMBOL",
         "name": "type_expression"
+      }
+    ],
+    [
+      {
+        "type": "SYMBOL",
+        "name": "container_field"
+      },
+      {
+        "type": "SYMBOL",
+        "name": "comptime_type_expression"
       }
     ],
     [

@@ -332,3 +332,34 @@ const P = packed struct { bitpack: u8 };
     (identifier)
     (struct_declaration
       (container_field (identifier) (builtin_type)))))
+
+================================================================================
+Loop types compose with arrays and function returns
+================================================================================
+
+fn width() while (false) unreachable else u8 { return 8; }
+const T = bitpack struct { x: @Int(.unsigned, @bitSizeOf([1]while (false) unreachable else u8)) };
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (while_expression (boolean) (builtin_type))
+    (block (expression_statement (return_expression (integer)))))
+  (variable_declaration
+    (identifier)
+    (struct_declaration
+      (container_field
+        (identifier)
+        (builtin_function
+          (builtin_identifier)
+          (arguments
+            (field_expression (identifier))
+            (builtin_function
+              (builtin_identifier)
+              (arguments
+                (array_type
+                  (integer)
+                  (while_expression (boolean) (builtin_type)))))))))))
