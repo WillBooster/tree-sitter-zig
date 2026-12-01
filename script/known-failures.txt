@@ -56,6 +56,7 @@ examples/zig/test/cases/compile_errors/empty_for_loop_body.zig
 examples/zig/test/cases/compile_errors/empty_if_body.zig
 examples/zig/test/cases/compile_errors/empty_while_loop_body.zig
 examples/zig/test/cases/compile_errors/extra_comma_in_destructure.zig
+examples/zig/test/cases/compile_errors/for_empty.zig
 examples/zig/test/cases/compile_errors/implicit_semicolon-block_expr.zig
 examples/zig/test/cases/compile_errors/implicit_semicolon-block_statement.zig
 examples/zig/test/cases/compile_errors/implicit_semicolon-comptime_expression.zig
