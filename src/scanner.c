@@ -120,6 +120,14 @@ static bool scan_slash(TSLexer *lexer, const bool *valid_symbols, bool can_start
     return true;
 }
 
+static bool starts_line(TSLexer *lexer) {
+    TSLexerPosition position;
+    lexer->get_position(lexer, &position);
+    // The raw column includes an initial BOM. Only replay the first few bytes to exclude it.
+    return position.column == 0 ||
+           (position.row == 0 && position.bytes <= 3 && lexer->get_column(lexer) == 0);
+}
+
 bool tree_sitter_zig_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     (void)payload;
     if (!valid_symbols[ERROR_SENTINEL] &&
@@ -129,9 +137,7 @@ bool tree_sitter_zig_external_scanner_scan(void *payload, TSLexer *lexer, const 
     // Literal string contents take priority over comment prefixes.
     if (valid_symbols[STRING_CONTENT_GUARD] && !valid_symbols[ERROR_SENTINEL] &&
         lexer->lookahead != '\n' && lexer->lookahead != '\r') return false;
-    TSLexerPosition start;
-    lexer->get_position(lexer, &start);
-    bool can_start_doc = start.column == 0;
+    bool can_start_doc = valid_symbols[DECLARATION_DOC_OPEN] && starts_line(lexer);
     while (is_whitespace(lexer->lookahead)) {
         can_start_doc |= lexer->lookahead == '\n';
         lexer->advance(lexer, true);

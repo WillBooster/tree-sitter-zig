@@ -38,6 +38,17 @@ test.each(['///', '//!'])('keeps empty and nonempty %s bodies at EOF without zer
   }
 });
 
+test.each(['', '  '])('parses first-line documentation after a BOM with indentation %j', (indentation) => {
+  const source = `\uFEFF${indentation}/// First-line documentation.\nconst D = bitpack struct { value: u8 };`;
+  const tree = parser.parse(source)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.descendantsOfType('doc_comment')[0]?.namedChild(0)?.text).toBe(' First-line documentation.\n');
+  } finally {
+    tree.delete();
+  }
+});
+
 test.each(['\n', '\r\n'])('preserves %j in documentation bodies, including empty lines', (newline) => {
   const source = ['//! Container', '//!', '/// Declaration', '///', 'const value = 1;'].join(newline);
   const tree = parser.parse(source)!;
