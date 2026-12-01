@@ -876,7 +876,7 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "type_expression",
             "named": true
           }
         ]
@@ -1153,7 +1153,7 @@
       "required": true,
       "types": [
         {
-          "type": "expression",
+          "type": "type_expression",
           "named": true
         }
       ]
@@ -1357,7 +1357,7 @@
         "required": false,
         "types": [
           {
-            "type": "expression",
+            "type": "type_expression",
             "named": true
           }
         ]
@@ -1775,7 +1775,7 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "type_expression",
             "named": true
           }
         ]
@@ -1934,7 +1934,7 @@
       "required": true,
       "types": [
         {
-          "type": "expression",
+          "type": "type_expression",
           "named": true
         }
       ]

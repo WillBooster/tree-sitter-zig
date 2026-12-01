@@ -62,10 +62,6 @@ module.exports = grammar({
     [$.for_expression],
     [$.while_expression],
 
-    [$.expression, $._function_prototype],
-    [$.expression, $.if_type_expression],
-
-    [$.comptime_type_expression, $.expression],
     [$.comptime_type_expression, $.parameter],
   ],
 
@@ -694,13 +690,13 @@ module.exports = grammar({
     )),
 
     field_expression: $ => prec(PREC.MEMBER, seq(
-      optional(field('object', $.expression)),
+      optional(field('object', $.type_expression)),
       '.',
       field('member', $.identifier),
     )),
 
     index_expression: $ => prec(PREC.MEMBER, seq(
-      field('object', $.expression),
+      field('object', $.type_expression),
       '[',
       choice(
         field('index', $.expression),
@@ -712,9 +708,9 @@ module.exports = grammar({
       ']',
     )),
 
-    dereference_expression: $ => prec(PREC.MEMBER, seq($.expression, '.*')),
+    dereference_expression: $ => prec(PREC.MEMBER, seq($.type_expression, '.*')),
 
-    null_coercion_expression: $ => prec(PREC.MEMBER, seq($.expression, '.?')),
+    null_coercion_expression: $ => prec(PREC.MEMBER, seq($.type_expression, '.?')),
 
     range_expression: $ => prec.right(PREC.MEMBER, seq(
       field('left', $.expression),
@@ -723,7 +719,7 @@ module.exports = grammar({
     )),
 
     call_expression: $ => prec(PREC.MEMBER, seq(
-      field('function', $.expression),
+      field('function', $.type_expression),
       '(',
       optionalCommaSep($.expression),
       ')',

@@ -5481,7 +5481,7 @@
                 "name": "object",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "expression"
+                  "name": "type_expression"
                 }
               },
               {
@@ -5515,7 +5515,7 @@
             "name": "object",
             "content": {
               "type": "SYMBOL",
-              "name": "expression"
+              "name": "type_expression"
             }
           },
           {
@@ -5588,7 +5588,7 @@
         "members": [
           {
             "type": "SYMBOL",
-            "name": "expression"
+            "name": "type_expression"
           },
           {
             "type": "STRING",
@@ -5605,7 +5605,7 @@
         "members": [
           {
             "type": "SYMBOL",
-            "name": "expression"
+            "name": "type_expression"
           },
           {
             "type": "STRING",
@@ -5662,7 +5662,7 @@
             "name": "function",
             "content": {
               "type": "SYMBOL",
-              "name": "expression"
+              "name": "type_expression"
             }
           },
           {
@@ -7177,18 +7177,6 @@
     ],
     [
       "while_expression"
-    ],
-    [
-      "expression",
-      "_function_prototype"
-    ],
-    [
-      "expression",
-      "if_type_expression"
-    ],
-    [
-      "comptime_type_expression",
-      "expression"
     ],
     [
       "comptime_type_expression",
