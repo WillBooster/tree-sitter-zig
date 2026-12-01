@@ -8,6 +8,9 @@ enum TokenType {
     UNION_BACKING_OPEN,
     COMMENT,
     STRING_CONTENT_GUARD,
+    DIVISION,
+    DIVISION_ASSIGNMENT,
+    DECLARATION_DOC_OPEN,
 };
 
 void *tree_sitter_zig_external_scanner_create(void) { return NULL; }
@@ -84,18 +87,36 @@ static bool scan_doc_content(TSLexer *lexer, const bool *valid_symbols) {
     return true;
 }
 
-static bool scan_comment(TSLexer *lexer) {
-    if (lexer->lookahead != '/') return false;
-    lexer->advance(lexer, false);
-    if (lexer->lookahead != '/') return false;
+static bool scan_line_comment(TSLexer *lexer, const bool *valid_symbols, bool can_start_doc) {
     lexer->advance(lexer, false);
     if (lexer->lookahead == '!') return false;
     if (lexer->lookahead == '/') {
         lexer->advance(lexer, false);
-        if (lexer->lookahead != '/') return false;
+        if (lexer->lookahead != '/') {
+            if (!can_start_doc || !valid_symbols[DECLARATION_DOC_OPEN] || valid_symbols[ERROR_SENTINEL]) return false;
+            lexer->result_symbol = DECLARATION_DOC_OPEN;
+            return true;
+        }
     }
+    if (!valid_symbols[COMMENT]) return false;
     while (lexer->lookahead != '\n' && !at_eof(lexer)) lexer->advance(lexer, false);
     lexer->result_symbol = COMMENT;
+    return true;
+}
+
+static bool scan_slash(TSLexer *lexer, const bool *valid_symbols, bool can_start_doc) {
+    if (lexer->lookahead != '/') return false;
+    lexer->advance(lexer, false);
+    if (lexer->lookahead == '/') return scan_line_comment(lexer, valid_symbols, can_start_doc);
+    if (valid_symbols[ERROR_SENTINEL]) return false;
+    if (lexer->lookahead == '=') {
+        if (!valid_symbols[DIVISION_ASSIGNMENT]) return false;
+        lexer->advance(lexer, false);
+        lexer->result_symbol = DIVISION_ASSIGNMENT;
+        return true;
+    }
+    if (!valid_symbols[DIVISION]) return false;
+    lexer->result_symbol = DIVISION;
     return true;
 }
 
@@ -108,7 +129,13 @@ bool tree_sitter_zig_external_scanner_scan(void *payload, TSLexer *lexer, const 
     // Literal string contents take priority over comment prefixes.
     if (valid_symbols[STRING_CONTENT_GUARD] && !valid_symbols[ERROR_SENTINEL] &&
         lexer->lookahead != '\n' && lexer->lookahead != '\r') return false;
-    while (is_whitespace(lexer->lookahead)) lexer->advance(lexer, true);
+    TSLexerPosition start;
+    lexer->get_position(lexer, &start);
+    bool can_start_doc = start.column == 0;
+    while (is_whitespace(lexer->lookahead)) {
+        can_start_doc |= lexer->lookahead == '\n';
+        lexer->advance(lexer, true);
+    }
     if (!valid_symbols[ERROR_SENTINEL]) {
         if (lexer->lookahead == ':' && valid_symbols[DECLARATION_NAME_COLON]) {
             return scan_declaration_name_colon(lexer);
@@ -117,5 +144,5 @@ bool tree_sitter_zig_external_scanner_scan(void *payload, TSLexer *lexer, const 
             return scan_union_backing_open(lexer);
         }
     }
-    return valid_symbols[COMMENT] && scan_comment(lexer);
+    return scan_slash(lexer, valid_symbols, can_start_doc);
 }

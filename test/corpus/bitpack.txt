@@ -487,3 +487,38 @@ const X = bitpack union(//// ordinary comment
       (container_doc_comment (doc_comment_content))
       (doc_comment (doc_comment_content))
       (container_field (identifier) (builtin_type)))))
+
+================================================================================
+A backing type cannot treat documentation as division
+:error
+================================================================================
+
+const X = bitpack union(u8
+/// backing type
+u8) { a: u8 };
+
+--------------------------------------------------------------------------------
+
+================================================================================
+A method cannot treat documentation after return as an ordinary comment
+:error
+================================================================================
+
+const X = bitpack struct {
+  a: u8,
+  fn value() u8 { return /// docs
+    6 / 2; }
+};
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Declaration documentation in a backing type starts on its own line
+:error
+================================================================================
+
+const X = bitpack union(struct { /// backing type
+  const B = u8;
+}.B) { a: u8 };
+
+--------------------------------------------------------------------------------

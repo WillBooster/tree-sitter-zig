@@ -32,8 +32,8 @@ exceptions:
 - `///` and `//!` produce `doc_comment` and `container_doc_comment` nodes. Their `doc_comment_content` children
   exclude the prefix and include the line ending when present.
   An empty comment at EOF has no content child. Ordinary comments, including `////`, remain `comment` nodes.
-  Documentation belongs in declaration, field, parameter, or error-set lists. Ordinary comments can also appear
-  inside expressions. Code that handles every comment kind must match all three node types.
+  Declaration documentation starts on its own line in member, parameter, and error-set lists. Ordinary comments can
+  also appear inside expressions. Code that handles every comment kind must match all three node types.
 
 - Error sets are accepted directly as container field types, and pointer, slice and array element types may be conditional.
 - `async`, `await`, and `usingnamespace` are ordinary identifiers. Removed `usingnamespace` declarations produce syntax

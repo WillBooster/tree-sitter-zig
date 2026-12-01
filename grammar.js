@@ -61,6 +61,9 @@ module.exports = grammar({
     $._union_backing_open,
     $.comment,
     $._string_content_guard,
+    $._division,
+    $._division_assignment,
+    $._declaration_doc_open,
   ],
 
   conflicts: $ => [
@@ -483,8 +486,8 @@ module.exports = grammar({
       field('right', $.expression),
     ),
 
-    _assignment_operator: _ => choice(
-      '=', '*=', '*%=', '*|=', '/=', '%=',
+    _assignment_operator: $ => choice(
+      '=', '*=', '*%=', '*|=', alias($._division_assignment, '/='), '%=',
       '+=', '+%=', '+|=', '-=', '-%=', '-|=',
       '<<=', '<<|=', '>>=', '&=', '^=', '|=',
     ),
@@ -519,7 +522,7 @@ module.exports = grammar({
         ['+|', PREC.ADD],
         ['-|', PREC.ADD],
         ['*', PREC.MULTIPLY],
-        ['/', PREC.MULTIPLY],
+        [alias($._division, '/'), PREC.MULTIPLY],
         ['%', PREC.MULTIPLY],
         ['**', PREC.MULTIPLY],
         ['*%', PREC.MULTIPLY],
@@ -865,7 +868,7 @@ module.exports = grammar({
       'false',
     ),
 
-    doc_comment: $ => seq('///', choice($.doc_comment_content, $._empty_doc_comment_content)),
+    doc_comment: $ => seq(alias($._declaration_doc_open, '///'), choice($.doc_comment_content, $._empty_doc_comment_content)),
 
     container_doc_comment: $ => seq('//!', choice($.doc_comment_content, $._empty_doc_comment_content)),
 
