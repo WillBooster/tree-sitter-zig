@@ -227,7 +227,7 @@ module.exports = grammar({
       seq(
         optional(choice('noalias', 'comptime')),
         optional(seq(
-          field('name', choice($.identifier, alias($.builtin_type, $.identifier))),
+          field('name', choice($.identifier, alias(choice($.builtin_type, $._reserved_identifier), $.identifier))),
           alias($._declaration_name_colon, ':'),
         )),
         field('type', choice($.type_expression, $.if_type_expression, $.comptime_type_expression)),
