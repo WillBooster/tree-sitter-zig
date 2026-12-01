@@ -100,7 +100,7 @@ module.exports = grammar({
 
     _container_members: $ => containerMembers($, $.container_field),
 
-    _bitpack_members: $ => containerMembers($, alias($._bitpack_field, $.container_field)),
+    _packed_members: $ => containerMembers($, alias($._packed_field, $.container_field)),
 
     test_declaration: $ => seq(
       optional('pub'),
@@ -121,7 +121,7 @@ module.exports = grammar({
       optional($.byte_alignment),
     ),
 
-    _bitpack_field: $ => containerField($, namedContainerField($)),
+    _packed_field: $ => containerField($, namedContainerField($)),
 
     variable_declaration: $ => seq(
       optional('pub'),
@@ -225,10 +225,12 @@ module.exports = grammar({
       '}',
     ),
 
+    _packed_layout: _ => choice('packed', 'bitpack'),
+
     struct_declaration: $ => choice(
-      containerBody(seq('bitpack', 'struct', optional(seq('(', $.expression, ')'))), $._bitpack_members),
+      containerBody(seq($._packed_layout, 'struct', optional(seq('(', $.expression, ')'))), $._packed_members),
       containerBody(
-        choice(seq('packed', 'struct', optional(seq('(', $.expression, ')'))), seq(optional('extern'), 'struct')),
+        seq(optional('extern'), 'struct'),
         $._container_members,
       ),
     ),
@@ -249,10 +251,9 @@ module.exports = grammar({
     ),
 
     union_declaration: $ => choice(
-      containerBody(seq('bitpack', 'union', optional(seq('(', $.expression, ')'))), $._bitpack_members),
+      containerBody(seq($._packed_layout, 'union', optional(seq('(', $.expression, ')'))), $._packed_members),
       containerBody(
         choice(
-          seq('packed', 'union', optional(seq('(', $.expression, ')'))),
           seq('extern', 'union'),
           seq('union', optional(seq(
             '(',

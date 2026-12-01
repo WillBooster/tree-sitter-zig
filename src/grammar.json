@@ -78,7 +78,7 @@
         }
       ]
     },
-    "_bitpack_members": {
+    "_packed_members": {
       "type": "CHOICE",
       "members": [
         {
@@ -112,7 +112,7 @@
                         "type": "ALIAS",
                         "content": {
                           "type": "SYMBOL",
-                          "name": "_bitpack_field"
+                          "name": "_packed_field"
                         },
                         "named": true,
                         "value": "container_field"
@@ -133,7 +133,7 @@
                   "type": "ALIAS",
                   "content": {
                     "type": "SYMBOL",
-                    "name": "_bitpack_field"
+                    "name": "_packed_field"
                   },
                   "named": true,
                   "value": "container_field"
@@ -149,7 +149,7 @@
           "type": "ALIAS",
           "content": {
             "type": "SYMBOL",
-            "name": "_bitpack_field"
+            "name": "_packed_field"
           },
           "named": true,
           "value": "container_field"
@@ -384,7 +384,7 @@
         }
       }
     },
-    "_bitpack_field": {
+    "_packed_field": {
       "type": "PREC_RIGHT",
       "value": 0,
       "content": {
@@ -1230,6 +1230,19 @@
         }
       ]
     },
+    "_packed_layout": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "packed"
+        },
+        {
+          "type": "STRING",
+          "value": "bitpack"
+        }
+      ]
+    },
     "struct_declaration": {
       "type": "CHOICE",
       "members": [
@@ -1240,8 +1253,8 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "bitpack"
+                  "type": "SYMBOL",
+                  "name": "_packed_layout"
                 },
                 {
                   "type": "STRING",
@@ -1283,7 +1296,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_bitpack_members"
+                  "name": "_packed_members"
                 },
                 {
                   "type": "BLANK"
@@ -1300,66 +1313,23 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "CHOICE",
+              "type": "SEQ",
               "members": [
                 {
-                  "type": "SEQ",
+                  "type": "CHOICE",
                   "members": [
                     {
                       "type": "STRING",
-                      "value": "packed"
+                      "value": "extern"
                     },
                     {
-                      "type": "STRING",
-                      "value": "struct"
-                    },
-                    {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SEQ",
-                          "members": [
-                            {
-                              "type": "STRING",
-                              "value": "("
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "expression"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": ")"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "BLANK"
-                        }
-                      ]
+                      "type": "BLANK"
                     }
                   ]
                 },
                 {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "STRING",
-                          "value": "extern"
-                        },
-                        {
-                          "type": "BLANK"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "struct"
-                    }
-                  ]
+                  "type": "STRING",
+                  "value": "struct"
                 }
               ]
             },
@@ -1480,8 +1450,8 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "STRING",
-                  "value": "bitpack"
+                  "type": "SYMBOL",
+                  "name": "_packed_layout"
                 },
                 {
                   "type": "STRING",
@@ -1523,7 +1493,7 @@
               "members": [
                 {
                   "type": "SYMBOL",
-                  "name": "_bitpack_members"
+                  "name": "_packed_members"
                 },
                 {
                   "type": "BLANK"
@@ -1542,44 +1512,6 @@
             {
               "type": "CHOICE",
               "members": [
-                {
-                  "type": "SEQ",
-                  "members": [
-                    {
-                      "type": "STRING",
-                      "value": "packed"
-                    },
-                    {
-                      "type": "STRING",
-                      "value": "union"
-                    },
-                    {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SEQ",
-                          "members": [
-                            {
-                              "type": "STRING",
-                              "value": "("
-                            },
-                            {
-                              "type": "SYMBOL",
-                              "name": "expression"
-                            },
-                            {
-                              "type": "STRING",
-                              "value": ")"
-                            }
-                          ]
-                        },
-                        {
-                          "type": "BLANK"
-                        }
-                      ]
-                    }
-                  ]
-                },
                 {
                   "type": "SEQ",
                   "members": [
