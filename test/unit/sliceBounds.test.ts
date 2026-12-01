@@ -32,6 +32,18 @@ test.each([
   }
 });
 
+test.each(['const result = 0..;', 'const result = values[0:0];', 'fn loop() void { for () |value| { _ = value; } }'])(
+  'reports syntax errors for %s',
+  (source) => {
+    const tree = parser.parse(source)!;
+    try {
+      expect(tree.rootNode.hasError).toBe(true);
+    } finally {
+      tree.delete();
+    }
+  }
+);
+
 test.each(['', 'comptime ', 'noalias '])('does not reinterpret a %sparameter name as a block label', (modifier) => {
   for (const body of ['break :a u8;', 'return;']) {
     const tree = parser.parse(`fn f(${modifier}a: {${body}}) void {}`)!;
