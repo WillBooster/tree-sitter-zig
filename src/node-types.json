@@ -1073,7 +1073,6 @@
   {
     "type": "container_doc_comment",
     "named": true,
-    "extra": true,
     "fields": {},
     "children": {
       "multiple": false,
@@ -1222,7 +1221,6 @@
   {
     "type": "doc_comment",
     "named": true,
-    "extra": true,
     "fields": {},
     "children": {
       "multiple": false,
@@ -1274,7 +1272,15 @@
           "named": true
         },
         {
+          "type": "container_doc_comment",
+          "named": true
+        },
+        {
           "type": "container_field",
+          "named": true
+        },
+        {
+          "type": "doc_comment",
           "named": true
         },
         {
@@ -1331,6 +1337,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "doc_comment",
+          "named": true
+        },
         {
           "type": "identifier",
           "named": true
@@ -2092,7 +2102,15 @@
           "named": true
         },
         {
+          "type": "container_doc_comment",
+          "named": true
+        },
+        {
           "type": "container_field",
+          "named": true
+        },
+        {
+          "type": "doc_comment",
           "named": true
         },
         {
@@ -2154,6 +2172,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "doc_comment",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -2348,7 +2376,15 @@
           "named": true
         },
         {
+          "type": "container_doc_comment",
+          "named": true
+        },
+        {
           "type": "container_field",
+          "named": true
+        },
+        {
+          "type": "doc_comment",
           "named": true
         },
         {
@@ -2398,7 +2434,15 @@
           "named": true
         },
         {
+          "type": "container_doc_comment",
+          "named": true
+        },
+        {
           "type": "container_field",
+          "named": true
+        },
+        {
+          "type": "doc_comment",
           "named": true
         },
         {
@@ -2601,7 +2645,15 @@
           "named": true
         },
         {
+          "type": "container_doc_comment",
+          "named": true
+        },
+        {
           "type": "container_field",
+          "named": true
+        },
+        {
+          "type": "doc_comment",
           "named": true
         },
         {

@@ -9,7 +9,9 @@ examples/tigerbeetle/src/testing/vortex/logged_process.zig
 examples/tigerbeetle/src/vsr/message_header.zig
 examples/zig/doc/langref/Assembly Syntax Explained.zig
 examples/zig/doc/langref/inline_assembly.zig
+examples/zig/doc/langref/invalid_doc-comment.zig
 examples/zig/doc/langref/test_usingnamespace.zig
+examples/zig/doc/langref/unattached_doc-comment.zig
 examples/zig/doc/langref/var_must_be_initialized.zig
 examples/zig/lib/compiler_rt/aarch64_outline_atomics.zig
 examples/zig/lib/std/c.zig

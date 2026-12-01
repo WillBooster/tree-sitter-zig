@@ -59,6 +59,8 @@ module.exports = grammar({
     $._error_sentinel,
     $._declaration_name_colon,
     $._union_backing_open,
+    $.comment,
+    $._string_content_guard,
   ],
 
   conflicts: $ => [
@@ -72,8 +74,6 @@ module.exports = grammar({
 
   extras: $ => [
     $.comment,
-    $.doc_comment,
-    $.container_doc_comment,
     /\s/,
   ],
 
@@ -111,7 +111,7 @@ module.exports = grammar({
   },
 
   rules: {
-    source_file: $ => optional($._container_members),
+    source_file: $ => seq(repeat($.container_doc_comment), optional(choice($._container_members, repeat1($.doc_comment)))),
 
     _container_members: $ => containerMembers($, $.container_field),
 
@@ -226,6 +226,7 @@ module.exports = grammar({
 
     parameter: $ => choice(
       seq(
+        repeat($.doc_comment),
         optional(choice('noalias', 'comptime')),
         optional(seq(
           field('name', choice($.identifier, alias(choice($.builtin_type, $._reserved_identifier), $.identifier))),
@@ -245,33 +246,28 @@ module.exports = grammar({
     _packed_layout: _ => choice('packed', 'bitpack'),
 
     struct_declaration: $ => choice(
-      containerBody(seq($._packed_layout, 'struct', optional(seq('(', $.expression, ')'))), $._packed_struct_members),
+      containerBody($, seq($._packed_layout, 'struct', optional(seq('(', $.expression, ')'))), $._packed_struct_members),
       containerBody(
+        $,
         seq(optional('extern'), 'struct'),
         $._container_members,
       ),
     ),
 
-    opaque_declaration: $ => seq(
-      'opaque',
-      '{',
-      optional($._container_members),
-      '}',
-    ),
+    opaque_declaration: $ => containerBody($, 'opaque', $._container_members),
 
-    enum_declaration: $ => seq(
-      'enum',
-      optional(seq('(', $.expression, ')')),
-      '{',
-      optional($._container_members),
-      '}',
+    enum_declaration: $ => containerBody(
+      $,
+      seq('enum', optional(seq('(', $.expression, ')'))),
+      $._container_members,
     ),
 
     _union_backing: $ => seq(alias($._union_backing_open, '('), $.expression, ')'),
 
     union_declaration: $ => choice(
-      containerBody(seq($._packed_layout, 'union', optional($._union_backing)), $._packed_union_members),
+      containerBody($, seq($._packed_layout, 'union', optional($._union_backing)), $._packed_union_members),
       containerBody(
+        $,
         choice(
           seq('extern', 'union'),
           seq('union', optional(choice(
@@ -286,7 +282,7 @@ module.exports = grammar({
     error_set_declaration: $ => seq(
       'error',
       '{',
-      optionalCommaSep($.identifier),
+      optionalCommaSep(seq(repeat($.doc_comment), $.identifier)),
       '}',
     ),
 
@@ -788,7 +784,7 @@ module.exports = grammar({
     _string: $ => seq(
       '"',
       repeat(choice(
-        alias(token.immediate(prec(1, /[^\\"\n]+/)), $.string_content),
+        stringContent($, /[^\\"\n]+/),
         $.escape_sequence,
       )),
       '"',
@@ -796,7 +792,7 @@ module.exports = grammar({
 
     multiline_string: $ => prec.right(repeat1(seq(
       '\\\\',
-      optional(alias(token.immediate(prec(1, /[^\r\n]+/)), $.string_content)),
+      optional(stringContent($, /[^\r\n]+/)),
     ))),
 
     escape_sequence: _ => token(prec(1, seq(
@@ -873,10 +869,6 @@ module.exports = grammar({
 
     container_doc_comment: $ => seq('//!', choice($.doc_comment_content, $._empty_doc_comment_content)),
 
-    comment: _ => token(seq('//', optional(choice(
-      seq(/[^!/\n]/, /.*/),
-      seq('//', /.*/),
-    )))),
   },
 });
 
@@ -892,7 +884,8 @@ function commaSep1(rule) {
   return seq(rule, repeat(seq(',', rule)));
 }
 
-function containerMembers($, member) {
+function containerMembers($, field) {
+  const member = seq(repeat($.doc_comment), field);
   return choice(
     seq(
       repeat1(choice(containerDeclaration($), seq(member, ','))),
@@ -902,7 +895,8 @@ function containerMembers($, member) {
   );
 }
 
-function packedContainerMembers($, member) {
+function packedContainerMembers($, field) {
+  const member = seq(repeat($.doc_comment), field);
   const declaration = containerDeclaration($);
   return choice(
     repeat1(declaration),
@@ -911,7 +905,11 @@ function packedContainerMembers($, member) {
 }
 
 function containerDeclaration($) {
-  return choice($.test_declaration, $.comptime_declaration, $.variable_declaration, $.function_declaration);
+  return choice(
+    $.test_declaration,
+    $.comptime_declaration,
+    seq(repeat($.doc_comment), choice($.variable_declaration, $.function_declaration)),
+  );
 }
 
 function containerField($, fieldHead, alignment = blank()) {
@@ -923,8 +921,8 @@ function containerField($, fieldHead, alignment = blank()) {
   )));
 }
 
-function containerBody(header, members) {
-  return seq(header, '{', optional(members), '}');
+function containerBody($, header, members) {
+  return seq(header, '{', repeat($.container_doc_comment), optional(members), '}');
 }
 
 
@@ -958,4 +956,8 @@ function loopExpression($, prefix, body, otherwise = body) {
     body,
     optional(seq('else', otherwise)),
   ));
+}
+
+function stringContent($, pattern) {
+  return alias(choice($._string_content_guard, token.immediate(prec(1, pattern))), $.string_content);
 }

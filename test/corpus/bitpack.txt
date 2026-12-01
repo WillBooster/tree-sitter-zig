@@ -444,3 +444,46 @@ Bitpack union fields reject anytype as a name
 const T = bitpack union { anytype: u8 };
 
 --------------------------------------------------------------------------------
+
+================================================================================
+Bitpack union backing expressions reject declaration documentation
+:error
+================================================================================
+
+const X = bitpack union(/// backing type
+    u8) { a: u8 };
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Bitpack struct backing expressions reject container documentation
+:error
+================================================================================
+
+const X = bitpack struct(//! backing type
+    u8) { a: u8 };
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Bitpack headers accept ordinary comments and member documentation
+================================================================================
+
+const X = bitpack union(//// ordinary comment
+    u8) {
+    //! Container documentation.
+    /// Field documentation.
+    a: u8,
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (union_declaration
+      (comment)
+      (builtin_type)
+      (container_doc_comment (doc_comment_content))
+      (doc_comment (doc_comment_content))
+      (container_field (identifier) (builtin_type)))))
