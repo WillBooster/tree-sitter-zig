@@ -6508,6 +6508,10 @@
           "name": "_identifier"
         },
         {
+          "type": "STRING",
+          "value": "bitpack"
+        },
+        {
           "type": "SEQ",
           "members": [
             {

@@ -70,3 +70,21 @@ A plain struct cannot specify a backing integer
 const S = struct(u8) { field: u8 };
 
 --------------------------------------------------------------------------------
+
+================================================================================
+Bitpack as an identifier
+================================================================================
+
+const bitpack = 1;
+const X = bitpack;
+const T = struct { bitpack: u8 };
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration (identifier) (integer))
+  (variable_declaration (identifier) (identifier))
+  (variable_declaration
+    (identifier)
+    (struct_declaration
+      (container_field (identifier) (builtin_type)))))
