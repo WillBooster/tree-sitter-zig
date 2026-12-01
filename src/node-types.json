@@ -170,10 +170,6 @@
         "named": true
       },
       {
-        "type": "range_expression",
-        "named": true
-      },
-      {
         "type": "slice_type",
         "named": true
       },
@@ -1417,6 +1413,10 @@
         {
           "type": "payload",
           "named": true
+        },
+        {
+          "type": "range_expression",
+          "named": true
         }
       ]
     }
@@ -1458,6 +1458,10 @@
         },
         {
           "type": "payload",
+          "named": true
+        },
+        {
+          "type": "range_expression",
           "named": true
         }
       ]
@@ -1754,6 +1758,10 @@
         "types": [
           {
             "type": "expression",
+            "named": true
+          },
+          {
+            "type": "range_expression",
             "named": true
           }
         ]

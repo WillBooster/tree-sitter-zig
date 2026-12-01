@@ -344,10 +344,7 @@ module.exports = grammar({
     _for_prefix: $ => seq(
       'for',
       '(',
-      optionalCommaSep(seq(
-        $.expression,
-        optional(seq('..', $.expression)),
-      )),
+      optionalCommaSep1(choice($.range_expression, $.expression)),
       ')',
       $.payload,
     ),
@@ -602,7 +599,6 @@ module.exports = grammar({
       $.index_expression,
       $.dereference_expression,
       $.null_coercion_expression,
-      $.range_expression,
       $.call_expression,
       prec.right(alias($._function_prototype, $.function_signature)),
       $.identifier,
@@ -701,8 +697,13 @@ module.exports = grammar({
     index_expression: $ => prec(PREC.MEMBER, seq(
       field('object', $.expression),
       '[',
-      field('index', $.expression),
-      optional(seq(':', field('sentinel', $.expression))),
+      choice(
+        field('index', $.expression),
+        seq(
+          field('index', $.range_expression),
+          optional(seq(':', field('sentinel', $.expression))),
+        ),
+      ),
       ']',
     )),
 
