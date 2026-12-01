@@ -98,19 +98,9 @@ module.exports = grammar({
   rules: {
     source_file: $ => optional($._container_members),
 
-    _container_members: $ => choice(
-      seq(
-        repeat1(choice(
-          $.test_declaration,
-          $.comptime_declaration,
-          $.variable_declaration,
-          $.function_declaration,
-          seq($.container_field, ','),
-        )),
-        optional($.container_field),
-      ),
-      $.container_field,
-    ),
+    _container_members: $ => containerMembers($, $.container_field),
+
+    _bitpack_members: $ => containerMembers($, alias($._bitpack_field, $.container_field)),
 
     test_declaration: $ => seq(
       optional('pub'),
@@ -125,19 +115,13 @@ module.exports = grammar({
       $.block,
     )),
 
-    container_field: $ => prec.right(prec.dynamic(1, seq(
-      optional('comptime'),
-      choice(
-        seq(
-          field('name', choice($.identifier, $._reserved_identifier, alias($.builtin_type, $.identifier))),
-          alias($._declaration_name_colon, ':'),
-          field('type', choice($.primary_type_expression, $.if_type_expression, $.comptime_type_expression, $.error_set_declaration)),
-        ),
-        field('name', choice($.primary_type_expression, $.if_type_expression, $.comptime_type_expression, $.error_set_declaration)),
-      ),
+    container_field: $ => containerField(
+      $,
+      choice(namedContainerField($), field('name', containerFieldType($))),
       optional($.byte_alignment),
-      optional(seq('=', $.expression)),
-    ))),
+    ),
+
+    _bitpack_field: $ => containerField($, namedContainerField($)),
 
     variable_declaration: $ => seq(
       optional('pub'),
@@ -241,16 +225,12 @@ module.exports = grammar({
       '}',
     ),
 
-    _bit_packed_layout: _ => choice('packed', 'bitpack'),
-
-    struct_declaration: $ => seq(
-      choice(
-        seq($._bit_packed_layout, 'struct', optional(seq('(', $.expression, ')'))),
-        seq(optional('extern'), 'struct'),
+    struct_declaration: $ => choice(
+      containerBody(seq('bitpack', 'struct', optional(seq('(', $.expression, ')'))), $._bitpack_members),
+      containerBody(
+        choice(seq('packed', 'struct', optional(seq('(', $.expression, ')'))), seq(optional('extern'), 'struct')),
+        $._container_members,
       ),
-      '{',
-      optional($._container_members),
-      '}',
     ),
 
     opaque_declaration: $ => seq(
@@ -268,22 +248,20 @@ module.exports = grammar({
       '}',
     ),
 
-    union_declaration: $ => seq(
-      choice(
-        seq($._bit_packed_layout, 'union', optional(seq('(', $.expression, ')'))),
-        seq('extern', 'union'),
-        seq('union', optional(seq(
-          '(',
-          choice(
-            seq('enum', optional(seq('(', $.expression, ')'))),
-            $.expression,
-          ),
-          ')',
-        ))),
+    union_declaration: $ => choice(
+      containerBody(seq('bitpack', 'union', optional(seq('(', $.expression, ')'))), $._bitpack_members),
+      containerBody(
+        choice(
+          seq('packed', 'union', optional(seq('(', $.expression, ')'))),
+          seq('extern', 'union'),
+          seq('union', optional(seq(
+            '(',
+            choice(seq('enum', optional(seq('(', $.expression, ')'))), $.expression),
+            ')',
+          ))),
+        ),
+        $._container_members,
       ),
-      '{',
-      optional($._container_members),
-      '}',
     ),
 
     error_set_declaration: $ => seq(
@@ -897,4 +875,51 @@ function optionalCommaSep1(rule) {
 
 function commaSep1(rule) {
   return seq(rule, repeat(seq(',', rule)));
+}
+
+function containerMembers($, member) {
+  return choice(
+    seq(
+      repeat1(choice(
+        $.test_declaration,
+        $.comptime_declaration,
+        $.variable_declaration,
+        $.function_declaration,
+        seq(member, ','),
+      )),
+      optional(member),
+    ),
+    member,
+  );
+}
+
+function containerField($, fieldHead, alignment = blank()) {
+  return prec.right(prec.dynamic(1, seq(
+    optional('comptime'),
+    fieldHead,
+    alignment,
+    optional(seq('=', $.expression)),
+  )));
+}
+
+function containerBody(header, members) {
+  return seq(header, '{', optional(members), '}');
+}
+
+
+function namedContainerField($) {
+  return seq(
+    field('name', choice($.identifier, $._reserved_identifier, alias($.builtin_type, $.identifier))),
+    alias($._declaration_name_colon, ':'),
+    field('type', containerFieldType($)),
+  );
+}
+
+function containerFieldType($) {
+  return choice(
+    $.primary_type_expression,
+    $.if_type_expression,
+    $.comptime_type_expression,
+    $.error_set_declaration,
+  );
 }
