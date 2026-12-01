@@ -317,11 +317,11 @@ const T = bitpack union { bitpack: u8 };
 --------------------------------------------------------------------------------
 
 ================================================================================
-Bitpack field names accept quotes and longer names
+Bitpack fields accept quoted keywords and primitive names
 ================================================================================
 
 const S = bitpack struct { @"bitpack": u8, bitpack_size: u8 };
-const U = bitpack union { @"bitpack": u8, bitpack_size: u8 };
+const U = bitpack union { @"return": u8, u8: u8 };
 const P = packed struct { @"bitpack": u8 };
 
 --------------------------------------------------------------------------------
@@ -422,5 +422,23 @@ Bitpack union backing types reserve bitpack
 ================================================================================
 
 const T = bitpack union(widths.bitpack) { value: u8 };
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Bitpack struct fields reject unquoted control keywords
+:error
+================================================================================
+
+const T = bitpack struct { return: u8 };
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Bitpack union fields reject anytype as a name
+:error
+================================================================================
+
+const T = bitpack union { anytype: u8 };
 
 --------------------------------------------------------------------------------

@@ -33,7 +33,6 @@ const builtinTypes = [
   'type',
   'anyerror',
   'anyopaque',
-  'anytype',
   'noreturn',
   'isize',
   'usize',
@@ -99,7 +98,16 @@ module.exports = grammar({
   word: $ => $._identifier,
 
   reserved: {
-    global: _ => ['bitpack'],
+    global: _ => [
+      'addrspace', 'align', 'allowzero', 'and', 'anyframe', 'anytype',
+      'asm', 'bitpack', 'break', 'callconv', 'catch', 'comptime',
+      'const', 'continue', 'defer', 'else', 'enum', 'errdefer',
+      'error', 'export', 'extern', 'fn', 'for', 'if',
+      'inline', 'linksection', 'noalias', 'noinline', 'nosuspend', 'opaque',
+      'or', 'orelse', 'packed', 'pub', 'resume', 'return',
+      'struct', 'suspend', 'switch', 'test', 'threadlocal', 'try',
+      'union', 'unreachable', 'var', 'volatile', 'while',
+    ],
   },
 
   rules: {
@@ -223,7 +231,7 @@ module.exports = grammar({
           field('name', choice($.identifier, alias(choice($.builtin_type, $._reserved_identifier), $.identifier))),
           alias($._declaration_name_colon, ':'),
         )),
-        field('type', typeExpression($)),
+        field('type', choice(alias('anytype', $.builtin_type), typeExpression($))),
       ),
       '...',
     ),

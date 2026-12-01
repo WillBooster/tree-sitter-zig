@@ -2145,6 +2145,10 @@
         "required": false,
         "types": [
           {
+            "type": "builtin_type",
+            "named": true
+          },
+          {
             "type": "comptime_type_expression",
             "named": true
           },
@@ -3077,10 +3081,6 @@
   },
   {
     "type": "anyopaque",
-    "named": false
-  },
-  {
-    "type": "anytype",
     "named": false
   },
   {
