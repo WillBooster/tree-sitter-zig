@@ -1,0 +1,40 @@
+Warning: You have not configured any parser directories!
+Please run `tree-sitter init-config` and edit the resulting
+configuration file to indicate where we should look for
+language grammars.
+
+(source_file [0, 0] - [18, 0]
+  (container_doc_comment [0, 0] - [1, 0]
+    (doc_comment_content [0, 3] - [1, 0]))
+  (container_doc_comment [1, 0] - [2, 0]
+    (doc_comment_content [1, 3] - [2, 0]))
+  (container_doc_comment [2, 0] - [3, 0]
+    (doc_comment_content [2, 3] - [3, 0]))
+  (comment [3, 0] - [3, 19])
+  (comment [4, 0] - [4, 30])
+  (doc_comment [5, 0] - [6, 0]
+    (doc_comment_content [5, 3] - [6, 0]))
+  (doc_comment [6, 0] - [7, 0]
+    (doc_comment_content [6, 3] - [7, 0]))
+  (doc_comment [7, 0] - [8, 0]
+    (doc_comment_content [7, 3] - [8, 0]))
+  (doc_comment [8, 0] - [9, 0]
+    (doc_comment_content [8, 3] - [9, 0]))
+  (doc_comment [9, 0] - [10, 0]
+    (doc_comment_content [9, 3] - [10, 0]))
+  (variable_declaration [10, 0] - [13, 2]
+    (identifier [10, 6] - [10, 12])
+    (struct_declaration [10, 15] - [13, 1]
+      (doc_comment [11, 4] - [12, 0]
+        (doc_comment_content [11, 7] - [12, 0]))
+      (container_field [12, 4] - [12, 13]
+        name: (identifier [12, 4] - [12, 9])
+        type: (builtin_type [12, 11] - [12, 13]))))
+  (variable_declaration [14, 0] - [14, 37]
+    (identifier [14, 6] - [14, 12])
+    (string [14, 15] - [14, 36]
+      (string_content [14, 16] - [14, 35])))
+  (variable_declaration [15, 0] - [17, 1]
+    (identifier [15, 6] - [15, 9])
+    (multiline_string [16, 4] - [16, 33]
+      (string_content [16, 6] - [16, 33]))))
