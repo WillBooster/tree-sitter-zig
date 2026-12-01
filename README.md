@@ -18,7 +18,10 @@ which upstream's tree-sitter runtimes reject, and is tested and supported with t
 version 23.1.0 or later in the 23.x series. It parses as the parser in upstream's 1.1.2 packages does, with these
 exceptions:
 
-- Ranges occur in slices and `for` operands. Slice sentinels require a range.
+- A range outside slice brackets or a `for` operand is a syntax error. A sentinel also requires a range,
+  so `a[0:0]` is a syntax error. In `for (0..(n))`, `for (0..&x)`, and `for (0..-n)`, the expression
+  after `..` is the right operand of the range. Upstream's packaged parser can use the open range as
+  the start of a larger expression in these positions.
 - The names `true`, `false`, `null`, and `undefined` can label blocks in statements and expressions or name parameters.
 - Labeled blocks used as indices or slice bounds retain their `block_label` inside the expression,
   instead of splitting the label colon into an index and a sentinel.
