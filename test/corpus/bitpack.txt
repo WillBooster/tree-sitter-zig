@@ -169,3 +169,42 @@ Bitpack union fields cannot have a value clause
 const U = bitpack union { x: u8 = 0 };
 
 --------------------------------------------------------------------------------
+
+================================================================================
+Bitpack field types cannot include a trailing initializer
+:error
+================================================================================
+
+const S = bitpack struct { value: u8{} };
+const U = bitpack union { first: Foo{ .x = 1 }, second: u8 };
+
+--------------------------------------------------------------------------------
+
+================================================================================
+Bitpack field types keep nested conditional branches
+================================================================================
+
+const S = bitpack struct { value: if (true) if (true) u8 else u16 else u32 };
+const U = bitpack union { value: if (false) u8 else if (true) u16 else u32 };
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (struct_declaration
+      (container_field
+        (identifier)
+        (if_type_expression
+          (boolean)
+          (if_type_expression (boolean) (builtin_type) (builtin_type))
+          (builtin_type)))))
+  (variable_declaration
+    (identifier)
+    (union_declaration
+      (container_field
+        (identifier)
+        (if_type_expression
+          (boolean)
+          (builtin_type)
+          (if_type_expression (boolean) (builtin_type) (builtin_type)))))))

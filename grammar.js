@@ -169,7 +169,7 @@ module.exports = grammar({
       $.identifier,
       optional(seq(
         ':',
-        field('type', choice($.type_expression, $.if_type_expression, $.comptime_type_expression)),
+        field('type', typeExpression($)),
       )),
       optional($.byte_alignment),
       optional($.address_space),
@@ -218,7 +218,7 @@ module.exports = grammar({
           field('name', choice($.identifier, alias(choice($.builtin_type, $._reserved_identifier), $.identifier))),
           alias($._declaration_name_colon, ':'),
         )),
-        field('type', choice($.type_expression, $.if_type_expression, $.comptime_type_expression)),
+        field('type', typeExpression($)),
       ),
       '...',
     ),
@@ -405,6 +405,7 @@ module.exports = grammar({
       $.break_expression,
       $.try_expression,
       $.catch_expression,
+      $.struct_initializer,
       $.type_expression,
       $.block,
     )),
@@ -584,7 +585,6 @@ module.exports = grammar({
 
     type_expression: $ => prec.right(choice(
       $.anonymous_struct_initializer,
-      $.struct_initializer,
       $.labeled_type_expression,
       $.error_set_declaration,
       $.parenthesized_expression,
@@ -627,7 +627,7 @@ module.exports = grammar({
 
     nullable_type: $ => prec(1, seq(
       '?',
-      choice($.type_expression, $.if_type_expression, $.comptime_type_expression),
+      typeExpression($),
     )),
 
     anyframe_type: $ => prec(1, seq(
@@ -755,8 +755,8 @@ module.exports = grammar({
 
     if_type_expression: $ => prec.right(seq(
       $._if_prefix,
-      $.type_expression,
-      optional(seq('else', optional($.payload), $.type_expression)),
+      typeExpression($),
+      optional(seq('else', optional($.payload), typeExpression($))),
     )),
 
     parenthesized_expression: $ => seq('(', $.expression, ')'),
@@ -920,7 +920,7 @@ function containerBody(header, members) {
 
 
 function packedField($, defaultValue = blank()) {
-  const type = choice($.type_expression, $.if_type_expression, $.comptime_type_expression);
+  const type = typeExpression($);
   return prec.right(prec.dynamic(1, seq(namedContainerField($, type), defaultValue)));
 }
 
@@ -939,4 +939,8 @@ function containerFieldType($) {
     $.comptime_type_expression,
     $.error_set_declaration,
   );
+}
+
+function typeExpression($) {
+  return choice($.type_expression, $.if_type_expression, $.comptime_type_expression);
 }

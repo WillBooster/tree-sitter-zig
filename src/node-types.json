@@ -52,6 +52,10 @@
         "named": true
       },
       {
+        "type": "struct_initializer",
+        "named": true
+      },
+      {
         "type": "try_expression",
         "named": true
       },
@@ -275,10 +279,6 @@
       },
       {
         "type": "primary_type_expression",
-        "named": true
-      },
-      {
-        "type": "struct_initializer",
         "named": true
       }
     ]
@@ -1733,6 +1733,14 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "comptime_type_expression",
+          "named": true
+        },
+        {
+          "type": "if_type_expression",
+          "named": true
+        },
         {
           "type": "payload",
           "named": true

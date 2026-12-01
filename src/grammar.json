@@ -2803,6 +2803,10 @@
           },
           {
             "type": "SYMBOL",
+            "name": "struct_initializer"
+          },
+          {
+            "type": "SYMBOL",
             "name": "type_expression"
           },
           {
@@ -4938,10 +4942,6 @@
           },
           {
             "type": "SYMBOL",
-            "name": "struct_initializer"
-          },
-          {
-            "type": "SYMBOL",
             "name": "labeled_type_expression"
           },
           {
@@ -5940,8 +5940,21 @@
             "name": "_if_prefix"
           },
           {
-            "type": "SYMBOL",
-            "name": "type_expression"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "type_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "if_type_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "comptime_type_expression"
+              }
+            ]
           },
           {
             "type": "CHOICE",
@@ -5966,8 +5979,21 @@
                     ]
                   },
                   {
-                    "type": "SYMBOL",
-                    "name": "type_expression"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "type_expression"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "if_type_expression"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "comptime_type_expression"
+                      }
+                    ]
                   }
                 ]
               },
