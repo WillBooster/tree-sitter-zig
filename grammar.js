@@ -241,17 +241,19 @@ module.exports = grammar({
       '}',
     ),
 
+    _bit_packed_layout: _ => choice('packed', 'bitpack'),
+
     struct_declaration: $ => seq(
-      optional(choice('extern', 'packed')),
-      'struct',
-      optional(seq('(', $.expression, ')')),
+      choice(
+        seq($._bit_packed_layout, 'struct', optional(seq('(', $.expression, ')'))),
+        seq(optional('extern'), 'struct'),
+      ),
       '{',
       optional($._container_members),
       '}',
     ),
 
     opaque_declaration: $ => seq(
-      optional(choice('extern', 'packed')),
       'opaque',
       '{',
       optional($._container_members),
@@ -259,7 +261,6 @@ module.exports = grammar({
     ),
 
     enum_declaration: $ => seq(
-      optional(choice('extern', 'packed')),
       'enum',
       optional(seq('(', $.expression, ')')),
       '{',
@@ -268,16 +269,18 @@ module.exports = grammar({
     ),
 
     union_declaration: $ => seq(
-      optional(choice('extern', 'packed')),
-      'union',
-      optional(seq(
-        '(',
-        choice(
-          seq('enum', optional(seq('(', $.expression, ')'))),
-          $.expression,
-        ),
-        ')',
-      )),
+      choice(
+        seq($._bit_packed_layout, 'union', optional(seq('(', $.expression, ')'))),
+        seq('extern', 'union'),
+        seq('union', optional(seq(
+          '(',
+          choice(
+            seq('enum', optional(seq('(', $.expression, ')'))),
+            $.expression,
+          ),
+          ')',
+        ))),
+      ),
       '{',
       optional($._container_members),
       '}',

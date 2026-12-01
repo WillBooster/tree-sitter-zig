@@ -41,6 +41,7 @@ exceptions:
   errors. Assembly clobbers use an expression, including an anonymous struct
   initializer, as in Zig 0.16.
 - Zero-bit integers `u0` and `i0` are builtin types.
+- Struct and union declarations accept the `bitpack` layout modifier used in Zig 0.18 development builds.
 - Quoted identifiers such as `@"hello world"` expose their content directly inside `identifier`, without a nested
   `string` node.
 - Boolean negation is a `unary_expression`. Inferred error unions (`!T`) occur only in function return types;
