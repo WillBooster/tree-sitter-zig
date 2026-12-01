@@ -5506,8 +5506,17 @@
               {
                 "type": "ALIAS",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "builtin_type"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "builtin_type"
+                    },
+                    {
+                      "type": "SYMBOL",
+                      "name": "_reserved_identifier"
+                    }
+                  ]
                 },
                 "named": true,
                 "value": "identifier"
@@ -6622,6 +6631,10 @@
     [
       "block_label",
       "primary_type_expression"
+    ],
+    [
+      "block_label",
+      "boolean"
     ],
     [
       "for_expression"

@@ -431,3 +431,40 @@ fn m() void {
       (variable_declaration
         (identifier)
         (identifier)))))
+
+================================================================================
+Block labels using primitive value names
+================================================================================
+
+fn f() void {
+    true: { break :true; }
+    const value = null: { break :null false; };
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (builtin_type)
+    (block
+      (labeled_statement
+        (block_label
+          (identifier))
+        (block
+          (expression_statement
+            (break_expression
+              (break_label
+                (identifier))))))
+      (variable_declaration
+        (identifier)
+        (labeled_type_expression
+          (block_label
+            (identifier))
+          (block
+            (expression_statement
+              (break_expression
+                (break_label
+                  (identifier))
+                (boolean)))))))))

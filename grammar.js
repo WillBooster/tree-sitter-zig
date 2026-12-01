@@ -58,6 +58,7 @@ module.exports = grammar({
 
   conflicts: $ => [
     [$.block_label, $.primary_type_expression],
+    [$.block_label, $.boolean],
     [$.for_expression],
     [$.while_expression],
 
@@ -774,7 +775,7 @@ module.exports = grammar({
     parenthesized_expression: $ => seq('(', $.expression, ')'),
 
     block_label: $ => prec.dynamic(1, seq(
-      choice($.identifier, alias($.builtin_type, $.identifier)),
+      choice($.identifier, alias(choice($.builtin_type, $._reserved_identifier), $.identifier)),
       ':',
     )),
     break_label: $ => seq(':', $.identifier),
