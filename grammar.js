@@ -135,11 +135,12 @@ module.exports = grammar({
       $.block,
     )),
 
-    container_field: $ => containerField(
-      $,
+    container_field: $ => prec.right(prec.dynamic(1, seq(
+      optional('comptime'),
       choice(namedContainerField($), field('name', typeExpression($))),
       optional($.byte_alignment),
-    ),
+      optional(seq('=', $.expression)),
+    ))),
 
     _packed_struct_field: $ => packedField($, optional(seq('=', $.expression))),
 
@@ -913,15 +914,6 @@ function containerDeclaration($) {
     $.comptime_declaration,
     seq(repeat($.doc_comment), choice($.variable_declaration, $.function_declaration)),
   );
-}
-
-function containerField($, fieldHead, alignment = blank()) {
-  return prec.right(prec.dynamic(1, seq(
-    optional('comptime'),
-    fieldHead,
-    alignment,
-    optional(seq('=', $.expression)),
-  )));
 }
 
 function containerBody($, header, members) {
