@@ -87,16 +87,27 @@ static bool scan_doc_content(TSLexer *lexer, const bool *valid_symbols) {
     return true;
 }
 
-static bool scan_line_comment(TSLexer *lexer, const bool *valid_symbols, bool can_start_doc) {
+typedef struct {
+    bool starts_line;
+    bool may_follow_bom;
+    uint32_t whitespace_columns;
+} DocumentationLine;
+
+static bool scan_declaration_doc(TSLexer *lexer, const bool *valid_symbols, DocumentationLine line) {
+    if (!valid_symbols[DECLARATION_DOC_OPEN] || valid_symbols[ERROR_SENTINEL]) return false;
+    // The adjusted column excludes an initial BOM and includes the three marker characters already read.
+    if (!line.starts_line &&
+        (!line.may_follow_bom || lexer->get_column(lexer) != line.whitespace_columns + 3)) return false;
+    lexer->result_symbol = DECLARATION_DOC_OPEN;
+    return true;
+}
+
+static bool scan_line_comment(TSLexer *lexer, const bool *valid_symbols, DocumentationLine line) {
     lexer->advance(lexer, false);
     if (lexer->lookahead == '!') return false;
     if (lexer->lookahead == '/') {
         lexer->advance(lexer, false);
-        if (lexer->lookahead != '/') {
-            if (!can_start_doc || !valid_symbols[DECLARATION_DOC_OPEN] || valid_symbols[ERROR_SENTINEL]) return false;
-            lexer->result_symbol = DECLARATION_DOC_OPEN;
-            return true;
-        }
+        if (lexer->lookahead != '/') return scan_declaration_doc(lexer, valid_symbols, line);
     }
     if (!valid_symbols[COMMENT]) return false;
     while (lexer->lookahead != '\n' && !at_eof(lexer)) lexer->advance(lexer, false);
@@ -104,10 +115,10 @@ static bool scan_line_comment(TSLexer *lexer, const bool *valid_symbols, bool ca
     return true;
 }
 
-static bool scan_slash(TSLexer *lexer, const bool *valid_symbols, bool can_start_doc) {
+static bool scan_slash(TSLexer *lexer, const bool *valid_symbols, DocumentationLine line) {
     if (lexer->lookahead != '/') return false;
     lexer->advance(lexer, false);
-    if (lexer->lookahead == '/') return scan_line_comment(lexer, valid_symbols, can_start_doc);
+    if (lexer->lookahead == '/') return scan_line_comment(lexer, valid_symbols, line);
     if (valid_symbols[ERROR_SENTINEL]) return false;
     if (lexer->lookahead == '=') {
         if (!valid_symbols[DIVISION_ASSIGNMENT]) return false;
@@ -120,12 +131,20 @@ static bool scan_slash(TSLexer *lexer, const bool *valid_symbols, bool can_start
     return true;
 }
 
-static bool starts_line(TSLexer *lexer) {
-    TSLexerPosition position;
-    lexer->get_position(lexer, &position);
-    // The raw column includes an initial BOM. Only replay the first few bytes to exclude it.
-    return position.column == 0 ||
-           (position.row == 0 && position.bytes <= 3 && lexer->get_column(lexer) == 0);
+static DocumentationLine skip_whitespace(TSLexer *lexer, bool may_start_documentation) {
+    DocumentationLine line = {0};
+    if (may_start_documentation) {
+        TSLexerPosition position;
+        lexer->get_position(lexer, &position);
+        line.starts_line = position.column == 0;
+        line.may_follow_bom = position.row == 0 && position.bytes <= 3;
+    }
+    while (is_whitespace(lexer->lookahead)) {
+        line.starts_line |= lexer->lookahead == '\n';
+        line.whitespace_columns++;
+        lexer->advance(lexer, true);
+    }
+    return line;
 }
 
 bool tree_sitter_zig_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
@@ -137,11 +156,7 @@ bool tree_sitter_zig_external_scanner_scan(void *payload, TSLexer *lexer, const 
     // Literal string contents take priority over comment prefixes.
     if (valid_symbols[STRING_CONTENT_GUARD] && !valid_symbols[ERROR_SENTINEL] &&
         lexer->lookahead != '\n' && lexer->lookahead != '\r') return false;
-    bool can_start_doc = valid_symbols[DECLARATION_DOC_OPEN] && starts_line(lexer);
-    while (is_whitespace(lexer->lookahead)) {
-        can_start_doc |= lexer->lookahead == '\n';
-        lexer->advance(lexer, true);
-    }
+    DocumentationLine line = skip_whitespace(lexer, valid_symbols[DECLARATION_DOC_OPEN]);
     if (!valid_symbols[ERROR_SENTINEL]) {
         if (lexer->lookahead == ':' && valid_symbols[DECLARATION_NAME_COLON]) {
             return scan_declaration_name_colon(lexer);
@@ -150,5 +165,5 @@ bool tree_sitter_zig_external_scanner_scan(void *payload, TSLexer *lexer, const 
             return scan_union_backing_open(lexer);
         }
     }
-    return scan_slash(lexer, valid_symbols, can_start_doc);
+    return scan_slash(lexer, valid_symbols, line);
 }
