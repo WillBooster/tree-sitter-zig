@@ -33,7 +33,6 @@ const builtinTypes = [
   'type',
   'anyerror',
   'anyopaque',
-  'anytype',
   'noreturn',
   'isize',
   'usize',
@@ -54,7 +53,18 @@ const builtinTypes = [
 module.exports = grammar({
   name: 'zig',
 
-  externals: $ => [$.doc_comment_content, $._empty_doc_comment_content, $._error_sentinel, $._declaration_name_colon],
+  externals: $ => [
+    $.doc_comment_content,
+    $._empty_doc_comment_content,
+    $._error_sentinel,
+    $._declaration_name_colon,
+    $._union_backing_open,
+    $.comment,
+    $._string_content_guard,
+    $._division,
+    $._division_assignment,
+    $._declaration_doc_open,
+  ],
 
   conflicts: $ => [
     [$.block_label, $.primary_type_expression],
@@ -62,17 +72,11 @@ module.exports = grammar({
     [$.for_expression],
     [$.while_expression],
 
-    [$.expression, $._function_prototype],
-    [$.expression, $.if_type_expression],
-
-    [$.comptime_type_expression, $.expression],
     [$.comptime_type_expression, $.parameter],
   ],
 
   extras: $ => [
     $.comment,
-    $.doc_comment,
-    $.container_doc_comment,
     /\s/,
   ],
 
@@ -82,6 +86,7 @@ module.exports = grammar({
 
   precedences: $ => [
     [$.container_field, $.type_expression],
+    [$.container_field, $.comptime_type_expression],
     [$._variable_declaration_expression_statement, $.assignment_expression],
     [$._variable_declaration_expression_statement, $._single_assignment_expression],
   ],
@@ -95,22 +100,27 @@ module.exports = grammar({
 
   word: $ => $._identifier,
 
-  rules: {
-    source_file: $ => optional($._container_members),
+  reserved: {
+    global: _ => [
+      'addrspace', 'align', 'allowzero', 'and', 'anyframe', 'anytype',
+      'asm', 'bitpack', 'break', 'callconv', 'catch', 'comptime',
+      'const', 'continue', 'defer', 'else', 'enum', 'errdefer',
+      'error', 'export', 'extern', 'fn', 'for', 'if',
+      'inline', 'linksection', 'noalias', 'noinline', 'nosuspend', 'opaque',
+      'or', 'orelse', 'packed', 'pub', 'resume', 'return',
+      'struct', 'suspend', 'switch', 'test', 'threadlocal', 'try',
+      'union', 'unreachable', 'var', 'volatile', 'while',
+    ],
+  },
 
-    _container_members: $ => choice(
-      seq(
-        repeat1(choice(
-          $.test_declaration,
-          $.comptime_declaration,
-          $.variable_declaration,
-          $.function_declaration,
-          seq($.container_field, ','),
-        )),
-        optional($.container_field),
-      ),
-      $.container_field,
-    ),
+  rules: {
+    source_file: $ => seq(repeat($.container_doc_comment), optional(choice($._container_members, repeat1($.doc_comment)))),
+
+    _container_members: $ => containerMembers($, $.container_field),
+
+    _packed_struct_members: $ => packedContainerMembers($, alias($._packed_struct_field, $.container_field)),
+
+    _packed_union_members: $ => packedContainerMembers($, alias($._packed_union_field, $.container_field)),
 
     test_declaration: $ => seq(
       optional('pub'),
@@ -127,17 +137,14 @@ module.exports = grammar({
 
     container_field: $ => prec.right(prec.dynamic(1, seq(
       optional('comptime'),
-      choice(
-        seq(
-          field('name', choice($.identifier, $._reserved_identifier, alias($.builtin_type, $.identifier))),
-          alias($._declaration_name_colon, ':'),
-          field('type', choice($.primary_type_expression, $.if_type_expression, $.comptime_type_expression, $.error_set_declaration)),
-        ),
-        field('name', choice($.primary_type_expression, $.if_type_expression, $.comptime_type_expression, $.error_set_declaration)),
-      ),
+      choice(namedContainerField($), field('name', typeExpression($))),
       optional($.byte_alignment),
       optional(seq('=', $.expression)),
     ))),
+
+    _packed_struct_field: $ => packedField($, optional(seq('=', $.expression))),
+
+    _packed_union_field: $ => packedField($),
 
     variable_declaration: $ => seq(
       optional('pub'),
@@ -181,7 +188,7 @@ module.exports = grammar({
       $.identifier,
       optional(seq(
         ':',
-        field('type', choice($.type_expression, $.if_type_expression, $.comptime_type_expression)),
+        field('type', typeExpression($)),
       )),
       optional($.byte_alignment),
       optional($.address_space),
@@ -212,25 +219,24 @@ module.exports = grammar({
       optional($.link_section),
       optional($.calling_convention),
       field('type', choice(
-        $.type_expression,
-        $.if_type_expression,
-        $.comptime_type_expression,
+        typeExpression($),
         alias($._inferred_error_union_type, $.error_union_type),
       )),
     ),
 
-    _inferred_error_union_type: $ => prec.right(-1, seq('!', field('ok', $.type_expression))),
+    _inferred_error_union_type: $ => prec.right(-1, seq('!', field('ok', typeExpression($)))),
 
     parameters: $ => seq('(', optionalCommaSep($.parameter), ')'),
 
     parameter: $ => choice(
       seq(
+        repeat($.doc_comment),
         optional(choice('noalias', 'comptime')),
         optional(seq(
           field('name', choice($.identifier, alias(choice($.builtin_type, $._reserved_identifier), $.identifier))),
           alias($._declaration_name_colon, ':'),
         )),
-        field('type', choice($.type_expression, $.if_type_expression, $.comptime_type_expression)),
+        field('type', choice(alias('anytype', $.builtin_type), typeExpression($))),
       ),
       '...',
     ),
@@ -241,52 +247,46 @@ module.exports = grammar({
       '}',
     ),
 
-    struct_declaration: $ => seq(
-      optional(choice('extern', 'packed')),
-      'struct',
-      optional(seq('(', $.expression, ')')),
-      '{',
-      optional($._container_members),
-      '}',
+    _packed_layout: _ => choice('packed', 'bitpack'),
+
+    struct_declaration: $ => choice(
+      containerBody($, seq($._packed_layout, 'struct', optional(seq('(', $.expression, ')'))), $._packed_struct_members),
+      containerBody(
+        $,
+        seq(optional('extern'), 'struct'),
+        $._container_members,
+      ),
     ),
 
-    opaque_declaration: $ => seq(
-      optional(choice('extern', 'packed')),
-      'opaque',
-      '{',
-      optional($._container_members),
-      '}',
+    opaque_declaration: $ => containerBody($, 'opaque', $._container_members),
+
+    enum_declaration: $ => containerBody(
+      $,
+      seq('enum', optional(seq('(', $.expression, ')'))),
+      $._container_members,
     ),
 
-    enum_declaration: $ => seq(
-      optional(choice('extern', 'packed')),
-      'enum',
-      optional(seq('(', $.expression, ')')),
-      '{',
-      optional($._container_members),
-      '}',
-    ),
+    _union_backing: $ => seq(alias($._union_backing_open, '('), $.expression, ')'),
 
-    union_declaration: $ => seq(
-      optional(choice('extern', 'packed')),
-      'union',
-      optional(seq(
-        '(',
+    union_declaration: $ => choice(
+      containerBody($, seq($._packed_layout, 'union', optional($._union_backing)), $._packed_union_members),
+      containerBody(
+        $,
         choice(
-          seq('enum', optional(seq('(', $.expression, ')'))),
-          $.expression,
+          seq('extern', 'union'),
+          seq('union', optional(choice(
+            $._union_backing,
+            seq('(', 'enum', optional(seq('(', $.expression, ')')), ')'),
+          ))),
         ),
-        ')',
-      )),
-      '{',
-      optional($._container_members),
-      '}',
+        $._container_members,
+      ),
     ),
 
     error_set_declaration: $ => seq(
       'error',
       '{',
-      optionalCommaSep($.identifier),
+      optionalCommaSep(seq(repeat($.doc_comment), $.identifier)),
       '}',
     ),
 
@@ -419,6 +419,7 @@ module.exports = grammar({
       $.break_expression,
       $.try_expression,
       $.catch_expression,
+      $.struct_initializer,
       $.type_expression,
       $.block,
     )),
@@ -438,7 +439,7 @@ module.exports = grammar({
       ']',
       choice($.string, $.multiline_string),
       '(',
-      choice(seq('->', $.type_expression), $.identifier),
+      choice(seq('->', typeExpression($)), $.identifier),
       ')',
     ),
     asm_input: $ => seq(':', optionalCommaSep($.asm_input_item), optional($.asm_clobbers)),
@@ -459,21 +460,16 @@ module.exports = grammar({
       optional(seq('else', optional($.payload), $.expression)),
     )),
 
-    for_expression: $ => prec.right(seq(
-      optional($.block_label),
-      optional('inline'),
-      $._for_prefix,
-      $.expression,
-      optional(seq('else', $.expression)),
-    )),
+    for_expression: $ => loopExpression($, $._for_prefix, $.expression),
 
-    while_expression: $ => prec.right(seq(
-      optional($.block_label),
-      optional('inline'),
-      $._while_prefix,
-      $.expression,
-      optional(seq('else', optional($.payload), $.expression)),
-    )),
+    while_expression: $ => loopExpression($, $._while_prefix, $.expression, seq(optional($.payload), $.expression)),
+
+    _for_type_expression: $ => loopExpression($, $._for_prefix, typeExpression($)),
+
+    _while_type_expression: $ => {
+      const type = typeExpression($);
+      return loopExpression($, $._while_prefix, type, seq(optional($.payload), type));
+    },
 
     assignment_expression: $ => choice(
       $._single_assignment_expression,
@@ -491,8 +487,8 @@ module.exports = grammar({
       field('right', $.expression),
     ),
 
-    _assignment_operator: _ => choice(
-      '=', '*=', '*%=', '*|=', '/=', '%=',
+    _assignment_operator: $ => choice(
+      '=', '*=', '*%=', '*|=', alias($._division_assignment, '/='), '%=',
       '+=', '+%=', '+|=', '-=', '-%=', '-|=',
       '<<=', '<<|=', '>>=', '&=', '^=', '|=',
     ),
@@ -527,7 +523,7 @@ module.exports = grammar({
         ['+|', PREC.ADD],
         ['-|', PREC.ADD],
         ['*', PREC.MULTIPLY],
-        ['/', PREC.MULTIPLY],
+        [alias($._division, '/'), PREC.MULTIPLY],
         ['%', PREC.MULTIPLY],
         ['**', PREC.MULTIPLY],
         ['*%', PREC.MULTIPLY],
@@ -598,7 +594,6 @@ module.exports = grammar({
 
     type_expression: $ => prec.right(choice(
       $.anonymous_struct_initializer,
-      $.struct_initializer,
       $.labeled_type_expression,
       $.error_set_declaration,
       $.parenthesized_expression,
@@ -641,13 +636,13 @@ module.exports = grammar({
 
     nullable_type: $ => prec(1, seq(
       '?',
-      choice($.type_expression, $.if_type_expression, $.comptime_type_expression),
+      typeExpression($),
     )),
 
     anyframe_type: $ => prec(1, seq(
       'anyframe',
       '->',
-      $.type_expression,
+      typeExpression($),
     )),
 
     slice_type: $ => prec.right(1, seq(
@@ -664,7 +659,7 @@ module.exports = grammar({
         'volatile',
         'allowzero',
       )),
-      choice($.type_expression, $.if_type_expression),
+      typeExpression($),
     )),
 
     pointer_type: $ => prec.right(1, seq(
@@ -690,7 +685,7 @@ module.exports = grammar({
         'volatile',
         'allowzero',
       )),
-      choice($.type_expression, $.if_type_expression),
+      typeExpression($),
     )),
 
     array_type: $ => prec(1, seq(
@@ -698,23 +693,23 @@ module.exports = grammar({
       $.expression,
       optional(seq(':', $.expression)),
       ']',
-      choice($.type_expression, $.if_type_expression),
+      typeExpression($),
     )),
 
     error_union_type: $ => prec.right(2, seq(
       field('error', $.type_expression),
       '!',
-      field('ok', $.type_expression),
+      field('ok', typeExpression($)),
     )),
 
     field_expression: $ => prec(PREC.MEMBER, seq(
-      optional(field('object', $.expression)),
+      optional(field('object', $.type_expression)),
       '.',
       field('member', $.identifier),
     )),
 
     index_expression: $ => prec(PREC.MEMBER, seq(
-      field('object', $.expression),
+      field('object', $.type_expression),
       '[',
       choice(
         field('index', $.expression),
@@ -726,9 +721,9 @@ module.exports = grammar({
       ']',
     )),
 
-    dereference_expression: $ => prec(PREC.MEMBER, seq($.expression, '.*')),
+    dereference_expression: $ => prec(PREC.MEMBER, seq($.type_expression, '.*')),
 
-    null_coercion_expression: $ => prec(PREC.MEMBER, seq($.expression, '.?')),
+    null_coercion_expression: $ => prec(PREC.MEMBER, seq($.type_expression, '.?')),
 
     range_expression: $ => prec.right(PREC.MEMBER, seq(
       field('left', $.expression),
@@ -737,7 +732,7 @@ module.exports = grammar({
     )),
 
     call_expression: $ => prec(PREC.MEMBER, seq(
-      field('function', $.expression),
+      field('function', $.type_expression),
       '(',
       optionalCommaSep($.expression),
       ')',
@@ -745,7 +740,7 @@ module.exports = grammar({
 
     anonymous_struct_initializer: $ => seq('.', $.initializer_list),
 
-    struct_initializer: $ => prec(-1, seq($.primary_type_expression, $.initializer_list)),
+    struct_initializer: $ => prec(-1, seq($.type_expression, $.initializer_list)),
 
     initializer_list: $ => seq(
       '{',
@@ -765,12 +760,12 @@ module.exports = grammar({
 
     labeled_type_expression: $ => seq($.block_label, $.block),
 
-    comptime_type_expression: $ => seq('comptime', $.type_expression),
+    comptime_type_expression: $ => seq('comptime', typeExpression($)),
 
     if_type_expression: $ => prec.right(seq(
       $._if_prefix,
-      $.type_expression,
-      optional(seq('else', optional($.payload), $.type_expression)),
+      typeExpression($),
+      optional(seq('else', optional($.payload), typeExpression($))),
     )),
 
     parenthesized_expression: $ => seq('(', $.expression, ')'),
@@ -793,7 +788,7 @@ module.exports = grammar({
     _string: $ => seq(
       '"',
       repeat(choice(
-        alias(token.immediate(prec(1, /[^\\"\n]+/)), $.string_content),
+        stringContent($, /[^\\"\n]+/),
         $.escape_sequence,
       )),
       '"',
@@ -801,7 +796,7 @@ module.exports = grammar({
 
     multiline_string: $ => prec.right(repeat1(seq(
       '\\\\',
-      optional(alias(token.immediate(prec(1, /[^\r\n]+/)), $.string_content)),
+      optional(stringContent($, /[^\r\n]+/)),
     ))),
 
     escape_sequence: _ => token(prec(1, seq(
@@ -874,14 +869,10 @@ module.exports = grammar({
       'false',
     ),
 
-    doc_comment: $ => seq('///', choice($.doc_comment_content, $._empty_doc_comment_content)),
+    doc_comment: $ => seq(alias($._declaration_doc_open, '///'), choice($.doc_comment_content, $._empty_doc_comment_content)),
 
     container_doc_comment: $ => seq('//!', choice($.doc_comment_content, $._empty_doc_comment_content)),
 
-    comment: _ => token(seq('//', optional(choice(
-      seq(/[^!/\n]/, /.*/),
-      seq('//', /.*/),
-    )))),
   },
 });
 
@@ -895,4 +886,73 @@ function optionalCommaSep1(rule) {
 
 function commaSep1(rule) {
   return seq(rule, repeat(seq(',', rule)));
+}
+
+function containerMembers($, field) {
+  const member = seq(repeat($.doc_comment), field);
+  return choice(
+    seq(
+      repeat1(choice(containerDeclaration($), seq(member, ','))),
+      optional(member),
+    ),
+    member,
+  );
+}
+
+function packedContainerMembers($, field) {
+  const member = seq(repeat($.doc_comment), field);
+  const declaration = containerDeclaration($);
+  return choice(
+    repeat1(declaration),
+    seq(repeat(declaration), commaSep1(member), optional(seq(',', repeat(declaration)))),
+  );
+}
+
+function containerDeclaration($) {
+  return choice(
+    $.test_declaration,
+    $.comptime_declaration,
+    seq(repeat($.doc_comment), choice($.variable_declaration, $.function_declaration)),
+  );
+}
+
+function containerBody($, header, members) {
+  return seq(header, '{', repeat($.container_doc_comment), optional(members), '}');
+}
+
+
+function packedField($, defaultValue = blank()) {
+  return prec.right(prec.dynamic(1, seq(namedContainerField($), defaultValue)));
+}
+
+function namedContainerField($) {
+  return seq(
+    field('name', choice($.identifier, alias(choice($.builtin_type, $._reserved_identifier), $.identifier))),
+    alias($._declaration_name_colon, ':'),
+    field('type', typeExpression($)),
+  );
+}
+
+function typeExpression($) {
+  return choice(
+    $.type_expression,
+    $.if_type_expression,
+    $.comptime_type_expression,
+    alias($._for_type_expression, $.for_expression),
+    alias($._while_type_expression, $.while_expression),
+  );
+}
+
+function loopExpression($, prefix, body, otherwise = body) {
+  return prec.right(seq(
+    optional($.block_label),
+    optional('inline'),
+    prefix,
+    body,
+    optional(seq('else', otherwise)),
+  ));
+}
+
+function stringContent($, pattern) {
+  return alias(choice($._string_content_guard, token.immediate(prec(1, pattern))), $.string_content);
 }

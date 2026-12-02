@@ -9,7 +9,7 @@ test {
     while (left < 4) : (left, right = .{ right, left }) right += left;
     switch (left) {
         0 => left = 1,
-        else => right += 1,
+        else => right /= 2,
     }
 }
 

@@ -52,6 +52,10 @@
         "named": true
       },
       {
+        "type": "struct_initializer",
+        "named": true
+      },
+      {
         "type": "try_expression",
         "named": true
       },
@@ -276,10 +280,6 @@
       {
         "type": "primary_type_expression",
         "named": true
-      },
-      {
-        "type": "struct_initializer",
-        "named": true
       }
     ]
   },
@@ -322,7 +322,23 @@
       "required": true,
       "types": [
         {
+          "type": "comptime_type_expression",
+          "named": true
+        },
+        {
+          "type": "for_expression",
+          "named": true
+        },
+        {
+          "type": "if_type_expression",
+          "named": true
+        },
+        {
           "type": "type_expression",
+          "named": true
+        },
+        {
+          "type": "while_expression",
           "named": true
         }
       ]
@@ -351,6 +367,10 @@
       "multiple": true,
       "required": true,
       "types": [
+        {
+          "type": "comptime_type_expression",
+          "named": true
+        },
         {
           "type": "expression",
           "named": true
@@ -470,7 +490,19 @@
       "required": true,
       "types": [
         {
+          "type": "comptime_type_expression",
+          "named": true
+        },
+        {
+          "type": "for_expression",
+          "named": true
+        },
+        {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "if_type_expression",
           "named": true
         },
         {
@@ -483,6 +515,10 @@
         },
         {
           "type": "type_expression",
+          "named": true
+        },
+        {
+          "type": "while_expression",
           "named": true
         }
       ]
@@ -876,7 +912,7 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "type_expression",
             "named": true
           }
         ]
@@ -1012,7 +1048,23 @@
       "required": true,
       "types": [
         {
+          "type": "comptime_type_expression",
+          "named": true
+        },
+        {
+          "type": "for_expression",
+          "named": true
+        },
+        {
+          "type": "if_type_expression",
+          "named": true
+        },
+        {
           "type": "type_expression",
+          "named": true
+        },
+        {
+          "type": "while_expression",
           "named": true
         }
       ]
@@ -1021,7 +1073,6 @@
   {
     "type": "container_doc_comment",
     "named": true,
-    "extra": true,
     "fields": {},
     "children": {
       "multiple": false,
@@ -1047,24 +1098,24 @@
             "named": true
           },
           {
-            "type": "error_set_declaration",
+            "type": "for_expression",
             "named": true
           },
           {
-            "type": "false",
-            "named": false
+            "type": "identifier",
+            "named": true
           },
           {
             "type": "if_type_expression",
             "named": true
           },
           {
-            "type": "primary_type_expression",
+            "type": "type_expression",
             "named": true
           },
           {
-            "type": "true",
-            "named": false
+            "type": "while_expression",
+            "named": true
           }
         ]
       },
@@ -1077,7 +1128,7 @@
             "named": true
           },
           {
-            "type": "error_set_declaration",
+            "type": "for_expression",
             "named": true
           },
           {
@@ -1085,7 +1136,11 @@
             "named": true
           },
           {
-            "type": "primary_type_expression",
+            "type": "type_expression",
+            "named": true
+          },
+          {
+            "type": "while_expression",
             "named": true
           }
         ]
@@ -1157,7 +1212,7 @@
       "required": true,
       "types": [
         {
-          "type": "expression",
+          "type": "type_expression",
           "named": true
         }
       ]
@@ -1166,7 +1221,6 @@
   {
     "type": "doc_comment",
     "named": true,
-    "extra": true,
     "fields": {},
     "children": {
       "multiple": false,
@@ -1218,7 +1272,15 @@
           "named": true
         },
         {
+          "type": "container_doc_comment",
+          "named": true
+        },
+        {
           "type": "container_field",
+          "named": true
+        },
+        {
+          "type": "doc_comment",
           "named": true
         },
         {
@@ -1276,6 +1338,10 @@
       "required": false,
       "types": [
         {
+          "type": "doc_comment",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         }
@@ -1316,7 +1382,23 @@
         "required": true,
         "types": [
           {
+            "type": "comptime_type_expression",
+            "named": true
+          },
+          {
+            "type": "for_expression",
+            "named": true
+          },
+          {
+            "type": "if_type_expression",
+            "named": true
+          },
+          {
             "type": "type_expression",
+            "named": true
+          },
+          {
+            "type": "while_expression",
             "named": true
           }
         ]
@@ -1361,7 +1443,7 @@
         "required": false,
         "types": [
           {
-            "type": "expression",
+            "type": "type_expression",
             "named": true
           }
         ]
@@ -1407,7 +1489,15 @@
           "named": true
         },
         {
+          "type": "comptime_type_expression",
+          "named": true
+        },
+        {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "if_type_expression",
           "named": true
         },
         {
@@ -1514,11 +1604,19 @@
             "named": true
           },
           {
+            "type": "for_expression",
+            "named": true
+          },
+          {
             "type": "if_type_expression",
             "named": true
           },
           {
             "type": "type_expression",
+            "named": true
+          },
+          {
+            "type": "while_expression",
             "named": true
           }
         ]
@@ -1588,11 +1686,19 @@
             "named": true
           },
           {
+            "type": "for_expression",
+            "named": true
+          },
+          {
             "type": "if_type_expression",
             "named": true
           },
           {
             "type": "type_expression",
+            "named": true
+          },
+          {
+            "type": "while_expression",
             "named": true
           }
         ]
@@ -1738,11 +1844,27 @@
       "required": true,
       "types": [
         {
+          "type": "comptime_type_expression",
+          "named": true
+        },
+        {
+          "type": "for_expression",
+          "named": true
+        },
+        {
+          "type": "if_type_expression",
+          "named": true
+        },
+        {
           "type": "payload",
           "named": true
         },
         {
           "type": "type_expression",
+          "named": true
+        },
+        {
+          "type": "while_expression",
           "named": true
         }
       ]
@@ -1771,7 +1893,7 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "type_expression",
             "named": true
           }
         ]
@@ -1930,7 +2052,7 @@
       "required": true,
       "types": [
         {
-          "type": "expression",
+          "type": "type_expression",
           "named": true
         }
       ]
@@ -1949,11 +2071,19 @@
           "named": true
         },
         {
+          "type": "for_expression",
+          "named": true
+        },
+        {
           "type": "if_type_expression",
           "named": true
         },
         {
           "type": "type_expression",
+          "named": true
+        },
+        {
+          "type": "while_expression",
           "named": true
         }
       ]
@@ -1972,7 +2102,15 @@
           "named": true
         },
         {
+          "type": "container_doc_comment",
+          "named": true
+        },
+        {
           "type": "container_field",
+          "named": true
+        },
+        {
+          "type": "doc_comment",
           "named": true
         },
         {
@@ -2009,7 +2147,15 @@
         "required": false,
         "types": [
           {
+            "type": "builtin_type",
+            "named": true
+          },
+          {
             "type": "comptime_type_expression",
+            "named": true
+          },
+          {
+            "type": "for_expression",
             "named": true
           },
           {
@@ -2019,9 +2165,23 @@
           {
             "type": "type_expression",
             "named": true
+          },
+          {
+            "type": "while_expression",
+            "named": true
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "doc_comment",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -2079,6 +2239,10 @@
       "types": [
         {
           "type": "address_space",
+          "named": true
+        },
+        {
+          "type": "comptime_type_expression",
           "named": true
         },
         {
@@ -2176,11 +2340,23 @@
           "named": true
         },
         {
+          "type": "comptime_type_expression",
+          "named": true
+        },
+        {
+          "type": "for_expression",
+          "named": true
+        },
+        {
           "type": "if_type_expression",
           "named": true
         },
         {
           "type": "type_expression",
+          "named": true
+        },
+        {
+          "type": "while_expression",
           "named": true
         }
       ]
@@ -2200,7 +2376,15 @@
           "named": true
         },
         {
+          "type": "container_doc_comment",
+          "named": true
+        },
+        {
           "type": "container_field",
+          "named": true
+        },
+        {
+          "type": "doc_comment",
           "named": true
         },
         {
@@ -2250,7 +2434,15 @@
           "named": true
         },
         {
+          "type": "container_doc_comment",
+          "named": true
+        },
+        {
           "type": "container_field",
+          "named": true
+        },
+        {
+          "type": "doc_comment",
           "named": true
         },
         {
@@ -2285,7 +2477,7 @@
           "named": true
         },
         {
-          "type": "primary_type_expression",
+          "type": "type_expression",
           "named": true
         }
       ]
@@ -2453,7 +2645,15 @@
           "named": true
         },
         {
+          "type": "container_doc_comment",
+          "named": true
+        },
+        {
           "type": "container_field",
+          "named": true
+        },
+        {
+          "type": "doc_comment",
           "named": true
         },
         {
@@ -2488,11 +2688,19 @@
             "named": true
           },
           {
+            "type": "for_expression",
+            "named": true
+          },
+          {
             "type": "if_type_expression",
             "named": true
           },
           {
             "type": "type_expression",
+            "named": true
+          },
+          {
+            "type": "while_expression",
             "named": true
           }
         ]
@@ -2557,7 +2765,15 @@
           "named": true
         },
         {
+          "type": "comptime_type_expression",
+          "named": true
+        },
+        {
           "type": "expression",
+          "named": true
+        },
+        {
+          "type": "if_type_expression",
           "named": true
         },
         {
@@ -2904,11 +3120,11 @@
     "named": false
   },
   {
-    "type": "anytype",
+    "type": "asm",
     "named": false
   },
   {
-    "type": "asm",
+    "type": "bitpack",
     "named": false
   },
   {

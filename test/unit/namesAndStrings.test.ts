@@ -12,12 +12,12 @@ parser.setLanguage(language);
 afterAll(() => parser.delete());
 
 test.each([
-  `const ordinary = 1;
-const CamelCase = ordinary;
-const ALL_CAPS = ordinary;
-// ordinary comment
-//! container documentation
+  `//! container documentation
 /// declaration documentation
+const ordinary = 1;
+const CamelCase = ordinary;
+// ordinary comment
+const ALL_CAPS = ordinary;
 `,
   'const @"hello world" = "hello world";',
   String.raw`const @"a\nb" = "a\nb"; const character = '\n';`,

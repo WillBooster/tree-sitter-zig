@@ -32,13 +32,20 @@ exceptions:
 - `///` and `//!` produce `doc_comment` and `container_doc_comment` nodes. Their `doc_comment_content` children
   exclude the prefix and include the line ending when present.
   An empty comment at EOF has no content child. Ordinary comments, including `////`, remain `comment` nodes.
-  Code that handles every comment kind must match all three node types.
+  Declaration documentation starts on its own line in member, parameter, and error-set lists. Ordinary comments can
+  also appear inside expressions. Code that handles every comment kind must match all three node types.
 
 - Error sets are accepted directly as container field types, and pointer, slice and array element types may be conditional.
 - `async`, `await`, and `usingnamespace` are ordinary identifiers. Removed `usingnamespace` declarations produce syntax
   errors. Assembly clobbers use an expression, including an anonymous struct
   initializer, as in Zig 0.16.
 - Zero-bit integers `u0` and `i0` are builtin types.
+- Structs and unions accept `packed`, `extern`, or the `bitpack` layout modifier from Zig 0.18 development builds.
+  Packed and bitpack containers accept an optional parenthesized backing type and one contiguous group of named fields
+  without `comptime` or alignment overrides. Packed and bitpack structs accept field defaults. This grammar uses
+  the Zig 0.18 keyword set. Use quoted identifiers such as `@"bitpack"` for names that match keywords. An unmodified
+  union accepts a parenthesized tag. Enums accept an optional backing type. Enums and opaque declarations have no
+  layout modifier, and opaque declarations have no backing type.
 - Quoted identifiers such as `@"hello world"` expose their content directly inside `identifier`, without a nested
   `string` node.
 - Boolean negation is a `unary_expression`. Inferred error unions (`!T`) occur only in function return types;
