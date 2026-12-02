@@ -48,6 +48,8 @@ exceptions:
   layout modifier, and opaque declarations have no backing type.
 - Quoted identifiers such as `@"hello world"` expose their content directly inside `identifier`, without a nested
   `string` node.
+- `catch` groups to the left like `orelse`, so `a catch b catch c` and `a catch b orelse c` nest the leftmost
+  operation innermost.
 - Boolean negation is a `unary_expression`. Inferred error unions (`!T`) occur only in function return types;
   their payload includes suffixes such as calls and field access (`!List(T)` or `!ns.Result`). Explicit error
   unions (`E!T`) retain their error and payload types.
