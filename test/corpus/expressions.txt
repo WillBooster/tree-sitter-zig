@@ -106,6 +106,8 @@ const f = v << 1 >> 2 & 3 | 4 ^ ~5;
 const g = -x + &y - ptr.* + opt.?;
 const h = e1 || e2;
 const i = a orelse b catch c;
+const j = a catch b catch |e| c;
+const k = a catch b orelse c;
 
 --------------------------------------------------------------------------------
 
@@ -198,7 +200,23 @@ const i = a orelse b catch c;
       (binary_expression
         left: (identifier)
         right: (identifier))
-      (identifier))))
+      (identifier)))
+  (variable_declaration
+    (identifier)
+    (catch_expression
+      (catch_expression
+        (identifier)
+        (identifier))
+      (payload
+        (identifier))
+      (identifier)))
+  (variable_declaration
+    (identifier)
+    (binary_expression
+      left: (catch_expression
+        (identifier)
+        (identifier))
+      right: (identifier))))
 
 ================================================================================
 Calls, indexing and field access

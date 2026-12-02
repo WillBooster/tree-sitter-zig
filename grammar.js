@@ -563,7 +563,7 @@ module.exports = grammar({
 
     try_expression: $ => prec.left(PREC.UNARY, seq('try', $.expression)),
 
-    catch_expression: $ => prec.right(PREC.BITWISE, seq(
+    catch_expression: $ => prec.left(PREC.BITWISE, seq(
       $.expression,
       'catch',
       optional($.payload),
