@@ -124,7 +124,7 @@ module.exports = grammar({
       optional('comptime'),
       choice(
         seq(
-          field('name', choice($.identifier, $._reserved_identifier, alias($.builtin_type, $.identifier))),
+          field('name', choice($.identifier, alias(choice($.builtin_type, $._reserved_identifier), $.identifier))),
           alias($._declaration_name_colon, ':'),
           field('type', choice($._type_expression, $.if_type_expression)),
         ),
@@ -670,13 +670,13 @@ module.exports = grammar({
     )),
 
     field_expression: $ => prec(PREC.MEMBER, seq(
-      optional(field('object', $.expression)),
+      optional(field('object', $._type_expression)),
       '.',
       field('member', $.identifier),
     )),
 
     index_expression: $ => prec(PREC.MEMBER, seq(
-      field('object', $.expression),
+      field('object', $._type_expression),
       '[',
       choice(
         field('index', $.expression),
@@ -688,9 +688,9 @@ module.exports = grammar({
       ']',
     )),
 
-    dereference_expression: $ => prec(PREC.MEMBER, seq($.expression, '.*')),
+    dereference_expression: $ => prec(PREC.MEMBER, seq($._type_expression, '.*')),
 
-    null_coercion_expression: $ => prec(PREC.MEMBER, seq($.expression, '.?')),
+    null_coercion_expression: $ => prec(PREC.MEMBER, seq($._type_expression, '.?')),
 
     range_expression: $ => prec.right(PREC.MEMBER, seq(
       field('left', $.expression),
@@ -699,7 +699,7 @@ module.exports = grammar({
     )),
 
     call_expression: $ => prec(PREC.MEMBER, seq(
-      field('function', $.expression),
+      field('function', $._type_expression),
       '(',
       optionalCommaSep($.expression),
       ')',

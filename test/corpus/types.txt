@@ -411,3 +411,33 @@ fn consume(items: [2]if (false) u8 else u16) void {
       (variable_declaration
         (identifier)
         (identifier)))))
+
+================================================================================
+Prefix types apply to qualified names
+================================================================================
+
+const S = struct { client: ?*std.http.Client, null: []const std.mem.Allocator };
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (struct_declaration
+      (container_field
+        (identifier)
+        (nullable_type
+          (pointer_type
+            (field_expression
+              (field_expression
+                (identifier)
+                (identifier))
+              (identifier)))))
+      (container_field
+        (identifier)
+        (slice_type
+          (field_expression
+            (field_expression
+              (identifier)
+              (identifier))
+            (identifier)))))))
