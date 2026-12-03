@@ -5100,8 +5100,17 @@
             "name": "_if_prefix"
           },
           {
-            "type": "SYMBOL",
-            "name": "_type_expression"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_type_expression"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "if_type_expression"
+              }
+            ]
           },
           {
             "type": "CHOICE",
@@ -5126,8 +5135,17 @@
                     ]
                   },
                   {
-                    "type": "SYMBOL",
-                    "name": "_type_expression"
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_type_expression"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "if_type_expression"
+                      }
+                    ]
                   }
                 ]
               },

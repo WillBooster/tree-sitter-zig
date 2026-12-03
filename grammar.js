@@ -729,8 +729,8 @@ module.exports = grammar({
 
     if_type_expression: $ => prec.right(seq(
       $._if_prefix,
-      $._type_expression,
-      optional(seq('else', optional($.payload), $._type_expression)),
+      choice($._type_expression, $.if_type_expression),
+      optional(seq('else', optional($.payload), choice($._type_expression, $.if_type_expression))),
     )),
 
     parenthesized_expression: $ => seq('(', $.expression, ')'),

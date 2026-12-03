@@ -40,7 +40,8 @@ exceptions:
   initializer, as in Zig 0.16.
 - Zero-bit integers `u0` and `i0` are builtin types.
 - Container declarations accept the `extern`, `packed`, or `bitpack` layout modifier, the last from Zig 0.18
-  development builds.
+  development builds. `bitpack` is a keyword wherever an expression can start, so a variable or parameter named
+  `bitpack` must be written as the quoted identifier `@"bitpack"` there.
 - Declaration modifiers (`pub`, `export`, `extern`, `threadlocal`, `inline`, `noinline`) and the `align`, `addrspace`,
   `linksection`, and `callconv` attributes of declarations and function types are accepted in any order and
   combination. Pointer alignment, including bit ranges such as `align(4:2:8)`, produces a `byte_alignment` node.

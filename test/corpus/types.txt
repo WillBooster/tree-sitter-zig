@@ -441,3 +441,36 @@ const S = struct { client: ?*std.http.Client, null: []const std.mem.Allocator };
               (identifier)
               (identifier))
             (identifier)))))))
+
+================================================================================
+Nested conditional types
+================================================================================
+
+const S = struct { a: if (x) if (y) u8 else u16 else u32, b: E!if (x) u8 else if (y) u16 else u32 };
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (struct_declaration
+      (container_field
+        (identifier)
+        (if_type_expression
+          (identifier)
+          (if_type_expression
+            (identifier)
+            (builtin_type)
+            (builtin_type))
+          (builtin_type)))
+      (container_field
+        (identifier)
+        (error_union_type
+          (identifier)
+          (if_type_expression
+            (identifier)
+            (builtin_type)
+            (if_type_expression
+              (identifier)
+              (builtin_type)
+              (builtin_type))))))))
