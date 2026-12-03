@@ -61,9 +61,6 @@ module.exports = grammar({
     [$.block_label, $.boolean],
     [$.for_expression],
     [$.while_expression],
-
-    [$.expression, $._function_prototype],
-    [$.expression, $.if_type_expression],
   ],
 
   extras: $ => [

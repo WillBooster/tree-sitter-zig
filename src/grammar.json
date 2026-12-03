@@ -6257,14 +6257,6 @@
     ],
     [
       "while_expression"
-    ],
-    [
-      "expression",
-      "_function_prototype"
-    ],
-    [
-      "expression",
-      "if_type_expression"
     ]
   ],
   "precedences": [
