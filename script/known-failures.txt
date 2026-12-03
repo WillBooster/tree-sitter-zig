@@ -9,9 +9,7 @@ examples/tigerbeetle/src/testing/vortex/logged_process.zig
 examples/tigerbeetle/src/vsr/message_header.zig
 examples/zig/doc/langref/Assembly Syntax Explained.zig
 examples/zig/doc/langref/inline_assembly.zig
-examples/zig/doc/langref/invalid_doc-comment.zig
 examples/zig/doc/langref/test_usingnamespace.zig
-examples/zig/doc/langref/unattached_doc-comment.zig
 examples/zig/doc/langref/var_must_be_initialized.zig
 examples/zig/lib/compiler_rt/aarch64_outline_atomics.zig
 examples/zig/lib/std/c.zig
@@ -57,7 +55,6 @@ examples/zig/test/cases/compile_errors/const_is_a_statement_not_an_expression.zi
 examples/zig/test/cases/compile_errors/empty_for_loop_body.zig
 examples/zig/test/cases/compile_errors/empty_if_body.zig
 examples/zig/test/cases/compile_errors/empty_while_loop_body.zig
-examples/zig/test/cases/compile_errors/extern_union_given_enum_tag_type.zig
 examples/zig/test/cases/compile_errors/extra_comma_in_destructure.zig
 examples/zig/test/cases/compile_errors/for_empty.zig
 examples/zig/test/cases/compile_errors/implicit_semicolon-block_expr.zig
@@ -81,7 +78,6 @@ examples/zig/test/cases/compile_errors/implicit_semicolon-while-continue_express
 examples/zig/test/cases/compile_errors/implicit_semicolon-while-continue_statement.zig
 examples/zig/test/cases/compile_errors/implicit_semicolon-while_expression.zig
 examples/zig/test/cases/compile_errors/implicit_semicolon-while_statement.zig
-examples/zig/test/cases/compile_errors/invalid_comptime_fields.zig
 examples/zig/test/cases/compile_errors/invalid_empty_unicode_escape.zig
 examples/zig/test/cases/compile_errors/invalid_exponent_in_float_literal-1.zig
 examples/zig/test/cases/compile_errors/invalid_exponent_in_float_literal-2.zig
@@ -110,6 +106,7 @@ examples/zig/test/cases/compile_errors/normal_string_with_newline.zig
 examples/zig/test/cases/compile_errors/suspend_inside_suspend_block.zig
 examples/zig/test/cases/compile_errors/usingnamespace_with_wrong_type.zig
 examples/zig/test/cases/llvm/f_segment_address_space_reading_and_writing.zig
+examples/zig/test/cases/redundant_comptime.0.zig
 examples/zig/test/cases/safety/awaiting twice.zig
 examples/zig/test/cases/safety/error return trace across suspend points.zig
 examples/zig/test/cases/safety/invalid resume of async function.zig
