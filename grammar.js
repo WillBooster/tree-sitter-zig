@@ -75,6 +75,7 @@ module.exports = grammar({
 
   inline: $ => [
     $._reserved_identifier,
+    $._type_or_conditional,
   ],
 
   precedences: $ => [
@@ -126,9 +127,9 @@ module.exports = grammar({
         seq(
           field('name', choice($.identifier, alias(choice($.builtin_type, $._reserved_identifier), $.identifier))),
           alias($._declaration_name_colon, ':'),
-          field('type', choice($._type_expression, $.if_type_expression)),
+          field('type', $._type_or_conditional),
         ),
-        field('name', choice($._type_expression, $.if_type_expression)),
+        field('name', $._type_or_conditional),
       ),
       optional($.byte_alignment),
       optional(seq('=', $.expression)),
@@ -194,14 +195,10 @@ module.exports = grammar({
       optional(field('name', $.identifier)),
       field('parameters', $.parameters),
       optional($._declaration_attributes),
-      field('type', choice(
-        $._type_expression,
-        $.if_type_expression,
-        alias($._inferred_error_union_type, $.error_union_type),
-      )),
+      field('type', choice($._type_or_conditional, alias($._inferred_error_union_type, $.error_union_type))),
     ),
 
-    _inferred_error_union_type: $ => prec.left(-1, seq('!', field('ok', choice($._type_expression, $.if_type_expression)))),
+    _inferred_error_union_type: $ => prec.left(-1, seq('!', field('ok', $._type_or_conditional))),
 
     parameters: $ => seq('(', optionalCommaSep($.parameter), ')'),
 
@@ -411,7 +408,7 @@ module.exports = grammar({
       ']',
       choice($.string, $.multiline_string),
       '(',
-      choice(seq('->', $._type_expression), $.identifier),
+      choice(seq('->', $._type_or_conditional), $.identifier),
       ')',
     ),
     asm_input: $ => seq(':', optionalCommaSep($.asm_input_item), optional($.asm_clobbers)),
@@ -571,7 +568,9 @@ module.exports = grammar({
       ),
     ),
 
-    _type: $ => prec(1, choice($._type_expression, $.if_type_expression)),
+    _type: $ => prec(1, $._type_or_conditional),
+
+    _type_or_conditional: $ => choice($._type_expression, $.if_type_expression),
 
     _type_expression: $ => choice(
       $.anonymous_struct_initializer,
@@ -619,7 +618,7 @@ module.exports = grammar({
     anyframe_type: $ => prec(1, seq(
       'anyframe',
       '->',
-      $._type_expression,
+      $._type_or_conditional,
     )),
 
     slice_type: $ => prec.right(1, seq(
@@ -666,7 +665,7 @@ module.exports = grammar({
     error_union_type: $ => prec.right(2, seq(
       field('error', $._type_expression),
       '!',
-      field('ok', choice($._type_expression, $.if_type_expression)),
+      field('ok', $._type_or_conditional),
     )),
 
     field_expression: $ => prec(PREC.MEMBER, seq(
@@ -729,8 +728,8 @@ module.exports = grammar({
 
     if_type_expression: $ => prec.right(seq(
       $._if_prefix,
-      choice($._type_expression, $.if_type_expression),
-      optional(seq('else', optional($.payload), choice($._type_expression, $.if_type_expression))),
+      $._type_or_conditional,
+      optional(seq('else', optional($.payload), $._type_or_conditional)),
     )),
 
     parenthesized_expression: $ => seq('(', $.expression, ')'),

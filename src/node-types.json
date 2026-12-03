@@ -370,6 +370,10 @@
           "named": true
         },
         {
+          "type": "if_type_expression",
+          "named": true
+        },
+        {
           "type": "index_expression",
           "named": true
         },
@@ -623,6 +627,10 @@
         },
         {
           "type": "identifier",
+          "named": true
+        },
+        {
+          "type": "if_type_expression",
           "named": true
         },
         {
