@@ -723,8 +723,17 @@
             "type": "FIELD",
             "name": "ok",
             "content": {
-              "type": "SYMBOL",
-              "name": "_type_expression"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_type_expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "if_type_expression"
+                }
+              ]
             }
           }
         ]
@@ -4610,8 +4619,17 @@
             "type": "FIELD",
             "name": "ok",
             "content": {
-              "type": "SYMBOL",
-              "name": "_type_expression"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_type_expression"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "if_type_expression"
+                }
+              ]
             }
           }
         ]

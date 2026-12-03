@@ -100,3 +100,25 @@ const Callback = *const fn () !List(T);
           (call_expression
             (identifier)
             (identifier)))))))
+
+================================================================================
+Conditional error union payloads
+================================================================================
+
+fn read(comptime wide: bool) !if (wide) u64 else u32 {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters
+      (parameter
+        (identifier)
+        (builtin_type)))
+    (error_union_type
+      (if_type_expression
+        (identifier)
+        (builtin_type)
+        (builtin_type)))
+    (block)))

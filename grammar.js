@@ -201,7 +201,7 @@ module.exports = grammar({
       )),
     ),
 
-    _inferred_error_union_type: $ => prec.left(-1, seq('!', field('ok', $._type_expression))),
+    _inferred_error_union_type: $ => prec.left(-1, seq('!', field('ok', choice($._type_expression, $.if_type_expression)))),
 
     parameters: $ => seq('(', optionalCommaSep($.parameter), ')'),
 
@@ -666,7 +666,7 @@ module.exports = grammar({
     error_union_type: $ => prec.right(2, seq(
       field('error', $._type_expression),
       '!',
-      field('ok', $._type_expression),
+      field('ok', choice($._type_expression, $.if_type_expression)),
     )),
 
     field_expression: $ => prec(PREC.MEMBER, seq(
