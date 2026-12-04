@@ -4,10 +4,7 @@ import path from 'node:path';
 import { Language, Parser } from '@willbooster/web-tree-sitter';
 import { expect, test } from 'vitest';
 
-import { generationInputMtime } from '../helpers/generationInputs.js';
-
 const Root = path.join(import.meta.dirname, '../..');
-// The Wasm build is the one the package ships.
 const WasmPath = path.join(Root, 'tree-sitter-zig.wasm');
 await Parser.init();
 const parser = new Parser();
@@ -16,13 +13,13 @@ parser.setLanguage(await Language.load(WasmPath));
 // The tests load the existing Wasm build, so a stale one would hide an edit that makes error recovery slower than linear.
 // `tree-sitter build --wasm` compiles src/ without regenerating it, so each step is checked on its own.
 test('uses a Wasm build built from the current parser', () => {
-  const mtime = (file: string): number => fs.statSync(path.join(Root, file)).mtimeMs;
   expect(
-    Math.max(generationInputMtime(Root), mtime('grammar.js')) > mtime('src/parser.c'),
+    Math.max(mtime('tree-sitter.json'), mtime('grammar.js')) > mtime('src/parser.c'),
     'generation inputs changed after src/parser.c was generated; run `bun run build/ci`'
   ).toBe(false);
   expect(
-    Math.max(mtime('src/parser.c'), mtime('src/tree_sitter/parser.h')) > fs.statSync(WasmPath).mtimeMs,
+    Math.max(mtime('src/parser.c'), mtime('src/scanner.c'), mtime('src/tree_sitter/parser.h')) >
+      fs.statSync(WasmPath).mtimeMs,
     'src/ changed after the Wasm build was built; run `bun run build/ci`'
   ).toBe(false);
 });
@@ -57,4 +54,8 @@ function parseCpuTime(source: string): number {
   tree.delete();
   expect(hasError).toBe(true);
   return system + user;
+}
+
+function mtime(file: string): number {
+  return fs.statSync(path.join(Root, file)).mtimeMs;
 }
