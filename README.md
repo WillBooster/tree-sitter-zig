@@ -15,7 +15,7 @@ to its authors and contributors. This is not an official release of that project
 This fork builds on the grammar of upstream's version 1.1.2 and generates the parser with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries ABI `0x5742000e`,
 which upstream's tree-sitter runtimes reject, and is tested and supported with the WillBooster/tree-sitter runtime,
-version 23.1.0 or later in the 23.x series. It parses as the parser in upstream's 1.1.2 packages does, with these
+version 26.3.0 or later in the 26.x series. It parses as the parser in upstream's 1.1.2 packages does, with these
 exceptions:
 
 - A range outside slice brackets or a `for` operand is a syntax error. A sentinel also requires a range,
@@ -73,7 +73,7 @@ new major versions.
 ## Usage
 
 The npm package ships `tree-sitter-zig.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 23.1.0 or later in the 23.x series, which runs in Node.js, Bun, browsers, and Cloudflare Workers.
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) version 26.3.0 or later in the 26.x series, which runs in Node.js, Bun, browsers, and Cloudflare Workers.
 In Node.js and Bun, load the grammar from its path:
 
 ```js
@@ -121,7 +121,7 @@ In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-
 fuzzed with:
 
 ```sh
-cargo add willbooster-tree-sitter@23.1.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@26.3.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-zig --rename tree-sitter-zig
 ```
 
@@ -144,7 +144,7 @@ cargo test --locked
 
 Run tree-sitter CLI commands through `script/tree-sitter`, such as `script/tree-sitter parse file.zig`. It runs the `WillBooster/tree-sitter` CLI at the runtime version locked in `Cargo.lock`. `@willbooster/web-tree-sitter` in `package.json` and `willbooster-tree-sitter` in `Cargo.lock` must stay at the same version (`test/unit/runtimeVersion.test.ts`).
 
-After changing `grammar.js`, `tree-sitter.json`, or `test/corpus`, run `bun run build/ci` and commit `src/`. When a grammar change or a moved pin in `script/parse-examples` alters which real-world Zig files fail to parse, run `script/parse-examples` to update `script/known-failures.txt` and review its diff before committing.
+After changing `grammar.js` or `tree-sitter.json`, run `bun run build/ci` and commit `src/`. Run `script/tree-sitter test` after editing a corpus fixture. When a grammar change or a moved pin in `script/parse-examples` alters which real-world Zig files fail to parse, run `script/parse-examples` to update `script/known-failures.txt` and review its diff before committing.
 
 ### References
 
