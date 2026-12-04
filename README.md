@@ -144,7 +144,7 @@ cargo test --locked
 
 Run tree-sitter CLI commands through `script/tree-sitter`, such as `script/tree-sitter parse file.zig`. It runs the `WillBooster/tree-sitter` CLI at the runtime version locked in `Cargo.lock`. `@willbooster/web-tree-sitter` in `package.json` and `willbooster-tree-sitter` in `Cargo.lock` must stay at the same version (`test/unit/runtimeVersion.test.ts`).
 
-After changing `grammar.js`, `tree-sitter.json`, or `test/corpus`, run `bun run build/ci` and commit `src/`. When a grammar change or a moved pin in `script/parse-examples` alters which real-world Zig files fail to parse, run `script/parse-examples` to update `script/known-failures.txt` and review its diff before committing.
+After changing `grammar.js` or `tree-sitter.json`, run `bun run build/ci` and commit `src/`. Run `script/tree-sitter test` after editing a corpus fixture. When a grammar change or a moved pin in `script/parse-examples` alters which real-world Zig files fail to parse, run `script/parse-examples` to update `script/known-failures.txt` and review its diff before committing.
 
 ### References
 
