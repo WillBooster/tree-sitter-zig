@@ -122,8 +122,7 @@ module.exports = grammar({
       optional('comptime'),
       choice(
         seq(
-          field('name', choice($.identifier, alias(choice($.builtin_type, $._reserved_identifier), $.identifier))),
-          alias($._declaration_name_colon, ':'),
+          $._named_declaration_prefix,
           field('type', $._type_or_conditional),
         ),
         field('name', $._type_or_conditional),
@@ -131,6 +130,11 @@ module.exports = grammar({
       optional($.byte_alignment),
       optional(seq('=', $.expression)),
     ))),
+
+    _named_declaration_prefix: $ => seq(
+      field('name', choice($.identifier, alias(choice($.builtin_type, $._reserved_identifier), $.identifier))),
+      alias($._declaration_name_colon, ':'),
+    ),
 
     variable_declaration: $ => seq(
       optional($._declaration_modifiers),
@@ -202,10 +206,7 @@ module.exports = grammar({
     parameter: $ => choice(
       seq(
         optional(choice('noalias', 'comptime')),
-        optional(seq(
-          field('name', choice($.identifier, alias(choice($.builtin_type, $._reserved_identifier), $.identifier))),
-          alias($._declaration_name_colon, ':'),
-        )),
+        optional($._named_declaration_prefix),
         field('type', $._type),
       ),
       '...',
