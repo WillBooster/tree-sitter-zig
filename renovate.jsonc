@@ -18,5 +18,14 @@
       "matchPackageNames": ["@willbooster/web-tree-sitter"],
       "minimumReleaseAge": "7 days",
     },
+    // 8.0.0: The override forces v8 onto execa 8 and 9 in semantic-release; they import the removed default export and use the removed _parse API. Supporting v8 would require patching these consumers. See https://github.com/moxystudio/node-cross-spawn/releases/tag/v8.0.0 and https://github.com/sindresorhus/execa/blob/v9.6.1/lib/arguments/options.js. No newer cross-spawn release is available.
+    {
+      "enabled": false,
+      "matchDepNames": ["cross-spawn"],
+      "matchJsonata": [
+        "$matchRegexOrGlob(newVersion, '/^v?(8[.]0[.]0)$/')",
+        "newValue != currentValue and $matchRegexOrGlob(newValue, '/^[~^=<>]*v?(8[.]0[.]0)$/')",
+      ],
+    },
   ],
 }
