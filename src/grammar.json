@@ -5989,12 +5989,8 @@
           "value": "c_longdouble"
         },
         {
-          "type": "STRING",
-          "value": "u0"
-        },
-        {
           "type": "PATTERN",
-          "value": "[iu][1-9][0-9]*"
+          "value": "u0|[iu][1-9][0-9]*"
         }
       ]
     },

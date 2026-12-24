@@ -48,8 +48,7 @@ const builtinTypes = [
   'c_longlong',
   'c_ulonglong',
   'c_longdouble',
-  'u0',
-  /[iu][1-9][0-9]*/,
+  /u0|[iu][1-9][0-9]*/,
 ];
 
 module.exports = grammar({
