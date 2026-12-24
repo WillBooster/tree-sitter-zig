@@ -71,6 +71,25 @@ const n = .enum_literal;
       member: (identifier))))
 
 ================================================================================
+Escape sequence boundaries
+================================================================================
+
+const a = "\x414\u{010FFFF}5\\6";
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (string
+      (escape_sequence)
+      (string_content)
+      (escape_sequence)
+      (string_content)
+      (escape_sequence)
+      (string_content))))
+
+================================================================================
 Multiline strings
 ================================================================================
 
