@@ -835,10 +835,6 @@
             "named": false
           },
           {
-            "type": "**",
-            "named": false
-          },
-          {
             "type": "*|",
             "named": false
           },
@@ -1951,10 +1947,6 @@
         },
         {
           "type": "expression_statement",
-          "named": true
-        },
-        {
-          "type": "payload",
           "named": true
         }
       ]
@@ -5023,10 +5015,6 @@
     "named": false
   },
   {
-    "type": "**",
-    "named": false
-  },
-  {
     "type": "*=",
     "named": false
   },
@@ -5517,6 +5505,10 @@
   },
   {
     "type": "type",
+    "named": false
+  },
+  {
+    "type": "u0",
     "named": false
   },
   {

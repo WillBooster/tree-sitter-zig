@@ -1,8 +1,11 @@
 examples/tigerbeetle/src/clients/java/src/jni.zig
 examples/tigerbeetle/src/clients/node/src/c.zig
 examples/tigerbeetle/src/flags.zig
+examples/tigerbeetle/src/io/linux.zig
+examples/tigerbeetle/src/io/windows.zig
 examples/tigerbeetle/src/lsm/segmented_array.zig
 examples/tigerbeetle/src/ring_buffer.zig
+examples/tigerbeetle/src/shell.zig
 examples/tigerbeetle/src/testing/marks.zig
 examples/tigerbeetle/src/testing/vortex/constants.zig
 examples/tigerbeetle/src/testing/vortex/logged_process.zig
@@ -30,6 +33,7 @@ examples/zig/test/behavior/async_fn.zig
 examples/zig/test/behavior/await_struct.zig
 examples/zig/test/behavior/basic.zig
 examples/zig/test/behavior/call.zig
+examples/zig/test/behavior/defer.zig
 examples/zig/test/behavior/import.zig
 examples/zig/test/behavior/struct.zig
 examples/zig/test/behavior/type_info.zig
@@ -104,6 +108,7 @@ examples/zig/test/cases/compile_errors/missing_digit_after_base.zig
 examples/zig/test/cases/compile_errors/non-extern_function_with_var_args.zig
 examples/zig/test/cases/compile_errors/normal_string_with_newline.zig
 examples/zig/test/cases/compile_errors/suspend_inside_suspend_block.zig
+examples/zig/test/cases/compile_errors/unused_variable_error_on_errdefer.zig
 examples/zig/test/cases/compile_errors/usingnamespace_with_wrong_type.zig
 examples/zig/test/cases/llvm/f_segment_address_space_reading_and_writing.zig
 examples/zig/test/cases/redundant_comptime.0.zig

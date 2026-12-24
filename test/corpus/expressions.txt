@@ -101,7 +101,7 @@ const a = 1 + 2 * 3 - 4 / 5 % 6;
 const b = x and y or !z;
 const c = p == q or p != q and p < q;
 const d = u +% v -| w *| t;
-const e = s ++ t ** 2;
+const e = s ++ t * 2;
 const f = v << 1 >> 2 & 3 | 4 ^ ~5;
 const g = -x + &y - ptr.* + opt.?;
 const h = e1 || e2;

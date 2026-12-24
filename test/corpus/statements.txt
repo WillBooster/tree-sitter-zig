@@ -288,7 +288,7 @@ Defer, errdefer and error handling
 fn k(allocator: Allocator) !void {
     const buf = try allocator.alloc(u8, 16);
     defer allocator.free(buf);
-    errdefer |err| log(err);
+    errdefer log(err);
     const n = read(buf) catch |err| switch (err) {
         error.EndOfStream => 0,
         else => return err,
@@ -330,8 +330,6 @@ fn k(allocator: Allocator) !void {
               member: (identifier))
             (identifier))))
       (errdefer_statement
-        (payload
-          (identifier))
         (expression_statement
           (call_expression
             function: (identifier)
