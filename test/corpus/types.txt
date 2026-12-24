@@ -481,7 +481,7 @@ Pointers to pointers
 
 const P = **u8;
 const Q = **const u8;
-const r = a * *b;
+const r = a**b;
 
 --------------------------------------------------------------------------------
 
