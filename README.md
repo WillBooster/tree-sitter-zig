@@ -40,7 +40,7 @@ examples use 38.x and the web package supports `^33.4.0 || ^36.0.3 || ^38.0.0`. 
   initializer, as in Zig 0.16.
 - `u0` is a builtin type. `i0`, which Zig 0.17 removed, is an identifier.
 - The array multiplication operator `**` and the `errdefer` capture (`errdefer |err|`) were removed in Zig 0.17. As in
-  Zig 0.17, `**T` is a pointer to a pointer and `a ** b` is `a * *b`, a product with a pointer type. The `errdefer`
+  Zig 0.17, `**T` is a pointer to a pointer and `a**b` is `a * *b`, a product with a pointer type. The `errdefer`
   capture is a syntax error.
 - Container declarations accept the `extern`, `packed`, or `bitpack` layout modifier, the last from Zig 0.18
   development builds. `bitpack` is a keyword wherever an expression can start, so a variable or parameter named
