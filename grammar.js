@@ -48,7 +48,7 @@ const builtinTypes = [
   'c_longlong',
   'c_ulonglong',
   'c_longdouble',
-  /(i|u)(0|[1-9][0-9]*)/,
+  /u0|[iu][1-9][0-9]*/,
 ];
 
 module.exports = grammar({
@@ -286,7 +286,7 @@ module.exports = grammar({
 
     defer_statement: $ => seq('defer', $._block_expr_statement),
 
-    errdefer_statement: $ => seq('errdefer', optional($.payload), $._block_expr_statement),
+    errdefer_statement: $ => seq('errdefer', $._block_expr_statement),
 
     _block_expr_statement: $ => prec(1, choice(
       seq(optional($.block_label), $.block),
@@ -499,7 +499,6 @@ module.exports = grammar({
         ['*', PREC.MULTIPLY],
         ['/', PREC.MULTIPLY],
         ['%', PREC.MULTIPLY],
-        ['**', PREC.MULTIPLY],
         ['*%', PREC.MULTIPLY],
         ['*|', PREC.MULTIPLY],
         ['||', PREC.MULTIPLY],

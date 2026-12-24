@@ -60,9 +60,9 @@ clone zls https://github.com/zigtools/zls 3f560ac20a9aaf93abcfd1370618d87cab3757
 clone ghostty https://github.com/ghostty-org/ghostty 9807565491241b825ac3c01b2dce4d89bea3d8d9 \
   '/build.zig' '/src/font/**/*.zig' '/src/termio/**/*.zig' # MIT
 
-zig_version=0.16.0
+zig_version=0.17.1
 # Keep the source version and SHA-256 paired with https://ziglang.org/download/index.json.
-zig_sha256=43186959edc87d5c7a1be7b7d2a25efffd22ce5807c7af99067f86f99641bfdf
+zig_sha256=1e89bf06610b769a8c77676c6c8d54b093a0db60f4891f2f91014829012f0e24
 archive=.tmp/zig-$zig_version.tar.xz
 url=https://ziglang.org/download/$zig_version/zig-$zig_version.tar.xz
 mkdir -p .tmp
