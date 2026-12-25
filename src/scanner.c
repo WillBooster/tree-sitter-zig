@@ -7,6 +7,7 @@ enum TokenType {
     EMPTY_LINE_CONTENT,
     ERROR_SENTINEL,
     EXPRESSION_COLON,
+    LABEL_COLON,
 };
 
 void *tree_sitter_zig_external_scanner_create(void) { return NULL; }
@@ -66,18 +67,19 @@ static bool scan_label_target(TSLexer *lexer) {
 }
 
 // `[a:0]T` and `[a: {}]` differ only after the colon, so the scanner decides whether the colon ends a label.
-static bool scan_expression_colon(TSLexer *lexer) {
+static bool scan_colon(TSLexer *lexer, const bool *valid_symbols) {
     skip_spaces(lexer, true);
     if (lexer->lookahead != ':') return false;
     lexer->advance(lexer, false);
     lexer->mark_end(lexer);
-    lexer->result_symbol = EXPRESSION_COLON;
-    return !scan_label_target(lexer);
+    bool is_label = valid_symbols[LABEL_COLON] && scan_label_target(lexer);
+    lexer->result_symbol = is_label ? LABEL_COLON : EXPRESSION_COLON;
+    return is_label || valid_symbols[EXPRESSION_COLON];
 }
 
 bool tree_sitter_zig_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
     (void)payload;
     if (valid_symbols[ERROR_SENTINEL]) return false;
-    if (valid_symbols[EXPRESSION_COLON]) return scan_expression_colon(lexer);
+    if (valid_symbols[EXPRESSION_COLON] || valid_symbols[LABEL_COLON]) return scan_colon(lexer, valid_symbols);
     return valid_symbols[LINE_CONTENT] && scan_line_content(lexer);
 }

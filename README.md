@@ -18,7 +18,8 @@ which upstream's tree-sitter runtimes reject. Tests use the WillBooster/tree-sit
 examples use 53.x and the web package supports `^33.4.0 || ^36.0.3 || ^38.0.0 || ^52.0.2 || ^53.0.2`. It parses as the parser in upstream's
 1.1.2 packages does, with these exceptions:
 
-- A range outside slice brackets or a `for` operand is a syntax error. A sentinel also requires a range,
+- A range is a syntax error outside slice brackets, `for` operands, and `switch` cases. In these positions, `..` and
+  `...` are interchangeable and produce a `range_expression`. A sentinel also requires a range,
   so `a[0:0]` is a syntax error. In `for (0..(n))`, `for (0..&x)`, and `for (0..-n)`, the expression
   after `..` is the right operand of the range. Upstream's packaged parser can use the open range as
   the start of a larger expression in these positions.
@@ -55,7 +56,6 @@ examples use 53.x and the web package supports `^33.4.0 || ^36.0.3 || ^38.0.0 ||
 - `builtin_type` and `boolean` nodes have no children. Number literals accept any letters, digits, and
   underscores after the first digit, without checking them against the base, so `0b12` is one `integer`.
 - The arguments of a call are in an `arguments` node, as those of a builtin call are.
-- A range in a `switch` case is a `range_expression`.
 - The operands of an assembly expression are `asm_operand` nodes in `asm_output` and `asm_input`.
 - `catch` groups to the left like `orelse`, so `a catch b catch c` and `a catch b orelse c` nest the leftmost
   operation innermost.

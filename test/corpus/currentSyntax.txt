@@ -266,3 +266,97 @@ fn f() void {
           (call_expression
             (identifier)
             (arguments)))))))
+
+================================================================================
+Conditional types as operands of other types
+================================================================================
+
+fn f() anyerror!if (a) T else ?U {}
+fn g() ?if (a) T else U {}
+fn h() if (a) []T else E!U {}
+const a = []if (b) T else U{};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (error_union_type
+      (builtin_type)
+      (if_expression
+        (identifier)
+        (identifier)
+        (nullable_type
+          (identifier))))
+    (block))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (nullable_type
+      (if_expression
+        (identifier)
+        (identifier)
+        (identifier)))
+    (block))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (if_expression
+      (identifier)
+      (slice_type
+        (identifier))
+      (error_union_type
+        (identifier)
+        (identifier)))
+    (block))
+  (variable_declaration
+    (identifier)
+    (struct_initializer
+      (slice_type
+        (if_expression
+          (identifier)
+          (identifier)
+          (identifier)))
+      (initializer_list))))
+
+================================================================================
+Sentinels that start like the target of a label
+================================================================================
+
+const a = b[0.. :{}];
+const a = b[0..c.d :switch (e) { else => 0 }];
+const a = b[0..c :{}];
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (index_expression
+      (identifier)
+      (range_expression
+        (integer))
+      (block)))
+  (variable_declaration
+    (identifier)
+    (index_expression
+      (identifier)
+      (range_expression
+        (integer)
+        (field_expression
+          (identifier)
+          (identifier)))
+      (switch_expression
+        (identifier)
+        (switch_case
+          (integer)))))
+  (variable_declaration
+    (identifier)
+    (index_expression
+      (identifier)
+      (range_expression
+        (integer)
+        (block
+          (block_label
+            (identifier)))))))

@@ -38,10 +38,10 @@ const builtinTypes = [
 module.exports = grammar({
   name: 'zig',
 
-  externals: $ => [$._line_content, $._empty_line_content, $._error_sentinel, $._expression_colon],
+  externals: $ => [$._line_content, $._empty_line_content, $._error_sentinel, $._expression_colon, $._label_colon],
 
-  // The scanner returns this token only for a colon that does not end a label. A colon after an expression must therefore
-  // always be written as `expressionColon($)`, never as ':'.
+  // After an expression that is one identifier, the scanner decides whether a colon ends a label. A colon that can follow
+  // an expression must therefore always be written as `expressionColon($)`, never as ':'.
   mergeableExternals: $ => [$._expression_colon],
 
   extras: $ => [
@@ -51,7 +51,7 @@ module.exports = grammar({
     /\s/,
   ],
 
-  inline: $ => [$._return_type],
+  inline: $ => [$._type_operand],
 
   precedences: $ => [
     ['member', 'error_union', 'prefix_type', 'curly', 'unary', 'multiply', 'add', 'shift', 'bitwise', 'equal', 'and', 'or'],
@@ -62,9 +62,10 @@ module.exports = grammar({
     [$._expression_or_assignment, $.if_expression],
     [$._expression_or_assignment, $.for_expression],
     [$._expression_or_assignment, $.while_expression],
-    // In `fn f() if (a) T {`, the brace starts the body of the function instead of an initializer of `T`.
-    [$._if_return_type, $.if_expression],
-    [$._if_return_type, $._else_expression],
+    // In `fn f() ?if (a) T {`, the brace starts the body of the function instead of an initializer of `T`, and in
+    // `[]if (a) T else U{}`, the initializer belongs to the slice type.
+    [$._if_type, $.if_expression],
+    [$._if_type, $._else_expression],
   ],
 
   supertypes: $ => [
@@ -120,7 +121,7 @@ module.exports = grammar({
     _named_declaration_prefix: $ => prec(1, seq(
       optional(choice('comptime', 'noalias')),
       field('name', nameOrPrimitive($)),
-      ':',
+      choice(':', alias($._label_colon, ':')),
     )),
 
     variable_declaration: $ => seq(
@@ -169,17 +170,17 @@ module.exports = grammar({
     _function_type: $ => prec('prefix_type', seq(
       field('parameters', $.parameters),
       optional($._declaration_attributes),
-      field('type', choice($._return_type, alias($._inferred_error_union_type, $.error_union_type))),
+      field('type', choice($._type_operand, alias($._inferred_error_union_type, $.error_union_type))),
     )),
 
-    _inferred_error_union_type: $ => prec('prefix_type', seq('!', field('ok', $._return_type))),
+    _inferred_error_union_type: $ => prec('prefix_type', seq('!', field('ok', $._type_operand))),
 
-    _return_type: $ => choice($.expression, alias($._if_return_type, $.if_expression)),
+    _type_operand: $ => choice($.expression, alias($._if_type, $.if_expression)),
 
-    _if_return_type: $ => prec.right('prefix_type', seq(
+    _if_type: $ => prec.right('prefix_type', seq(
       $._if_prefix,
-      $._return_type,
-      optional(seq($._else, $._return_type)),
+      $._type_operand,
+      optional(seq($._else, $._type_operand)),
     )),
 
     parameters: $ => seq('(', optionalCommaSep($.parameter), ')'),
@@ -550,13 +551,13 @@ module.exports = grammar({
 
     nullable_type: $ => prec('prefix_type', seq(
       '?',
-      $.expression,
+      $._type_operand,
     )),
 
     anyframe_type: $ => prec('prefix_type', seq(
       'anyframe',
       '->',
-      $.expression,
+      $._type_operand,
     )),
 
     slice_type: $ => prec('prefix_type', seq(
@@ -582,7 +583,7 @@ module.exports = grammar({
       $._prefix_type_operand,
     )),
 
-    _prefix_type_operand: $ => prec('prefix_type', seq(optional($._pointer_modifiers), $.expression)),
+    _prefix_type_operand: $ => prec('prefix_type', seq(optional($._pointer_modifiers), $._type_operand)),
 
     _pointer_modifiers: $ => repeat1(choice(
       $.byte_alignment,
@@ -603,7 +604,7 @@ module.exports = grammar({
     error_union_type: $ => prec.right('error_union', seq(
       field('error', $.expression),
       '!',
-      field('ok', $.expression),
+      field('ok', $._type_operand),
     )),
 
     field_expression: $ => prec('member', seq(
@@ -661,7 +662,7 @@ module.exports = grammar({
 
     block_label: $ => seq(
       nameOrPrimitive($),
-      ':',
+      alias($._label_colon, ':'),
     ),
     break_label: $ => seq(expressionColon($), $.identifier),
 
