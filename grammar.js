@@ -722,11 +722,11 @@ module.exports = grammar({
 
     identifier: _ => token(choice(/[A-Za-z_][A-Za-z0-9_]*/, /@"([^"\\\n]|\\.)*"/)),
 
-    doc_comment: _ => /\/\/\/([^\/\n].*)?/,
+    doc_comment: _ => /\/\/\/([^\/\r\n][^\r\n]*)?/,
 
-    container_doc_comment: _ => /\/\/!.*/,
+    container_doc_comment: _ => /\/\/![^\r\n]*/,
 
-    comment: _ => /\/\/([^!\/\n].*|\/\/.*)?/,
+    comment: _ => /\/\/([^!\/\r\n][^\r\n]*|\/\/[^\r\n]*)?/,
   },
 });
 

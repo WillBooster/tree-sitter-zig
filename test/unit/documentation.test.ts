@@ -31,6 +31,16 @@ test.each(['', '  '])('parses first-line documentation after a BOM with indentat
   }
 });
 
+test.each(['//! Module.', '/// Declaration.', '// Ordinary.', '///', '//'])('ends %j before a CRLF', (comment) => {
+  const tree = parser.parse(`${comment}\r\nconst a = 1;\r\n`)!;
+  try {
+    expect(tree.rootNode.hasError).toBe(false);
+    expect(tree.rootNode.namedChild(0)?.text).toBe(comment);
+  } finally {
+    tree.delete();
+  }
+});
+
 test.each([
   '/\nconst preserved = 1;\n',
   'const broken = /;\nconst preserved = 1;\n',

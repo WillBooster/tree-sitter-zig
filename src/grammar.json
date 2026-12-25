@@ -5205,15 +5205,15 @@
     },
     "doc_comment": {
       "type": "PATTERN",
-      "value": "\\/\\/\\/([^\\/\\n].*)?"
+      "value": "\\/\\/\\/([^\\/\\r\\n][^\\r\\n]*)?"
     },
     "container_doc_comment": {
       "type": "PATTERN",
-      "value": "\\/\\/!.*"
+      "value": "\\/\\/![^\\r\\n]*"
     },
     "comment": {
       "type": "PATTERN",
-      "value": "\\/\\/([^!\\/\\n].*|\\/\\/.*)?"
+      "value": "\\/\\/([^!\\/\\r\\n][^\\r\\n]*|\\/\\/[^\\r\\n]*)?"
     }
   },
   "extras": [
