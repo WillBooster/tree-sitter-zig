@@ -14,18 +14,14 @@ const Record = struct {
 --------------------------------------------------------------------------------
 
 (source_file
-  (container_doc_comment
-    (doc_comment_content))
-  (container_doc_comment
-    (doc_comment_content))
+  (container_doc_comment)
+  (container_doc_comment)
   (comment)
-  (doc_comment
-    (doc_comment_content))
+  (doc_comment)
   (variable_declaration
     (identifier)
     (struct_declaration
-      (doc_comment
-        (doc_comment_content))
+      (doc_comment)
       (container_field
         (identifier)
         (builtin_type)))))

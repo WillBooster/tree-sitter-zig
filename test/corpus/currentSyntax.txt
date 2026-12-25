@@ -42,14 +42,14 @@ fn barrier() void {
   (variable_declaration
     (identifier)
     (slice_type
-      (if_type_expression
+      (if_expression
         (identifier)
         (builtin_type)
         (builtin_type))))
   (variable_declaration
     (identifier)
     (pointer_type
-      (if_type_expression
+      (if_expression
         (identifier)
         (builtin_type)
         (builtin_type))))
@@ -105,3 +105,281 @@ fn barrier() void {
                     (field_initializer
                       (identifier)
                       (boolean))))))))))))
+
+================================================================================
+Sentinel colons and label colons
+================================================================================
+
+const a: [n:formats]u8 = undefined;
+const b = x[0..n :0];
+const c = [n: // the length
+    {}]u8;
+const d = [n:0]*align(a:b:c) u8;
+const e = blk: // a label
+    {};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (array_type
+      (identifier)
+      (identifier)
+      (builtin_type)))
+  (variable_declaration
+    (identifier)
+    (index_expression
+      (identifier)
+      (range_expression
+        (integer)
+        (identifier))
+      (integer)))
+  (variable_declaration
+    (identifier)
+    (array_type
+      (block
+        (block_label
+          (identifier))
+        (comment))
+      (builtin_type)))
+  (variable_declaration
+    (identifier)
+    (array_type
+      (identifier)
+      (integer)
+      (pointer_type
+        (byte_alignment
+          (identifier)
+          (identifier)
+          (identifier))
+        (builtin_type))))
+  (variable_declaration
+    (identifier)
+    (block
+      (block_label
+        (identifier))
+      (comment))))
+
+================================================================================
+Conditional return types before function bodies
+================================================================================
+
+fn f() if (a) T else U {}
+fn g() if (a) if (b) T else U else V {}
+const h = if (a) T{} else U{};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (if_expression
+      (identifier)
+      (identifier)
+      (identifier))
+    (block))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (if_expression
+      (identifier)
+      (if_expression
+        (identifier)
+        (identifier)
+        (identifier))
+      (identifier))
+    (block))
+  (variable_declaration
+    (identifier)
+    (if_expression
+      (identifier)
+      (struct_initializer
+        (identifier)
+        (initializer_list))
+      (struct_initializer
+        (identifier)
+        (initializer_list)))))
+
+================================================================================
+Number literals
+================================================================================
+
+const a = .{ 1_000, 0xFFp-3, 0x1E - 1, 0x1.8p1, 1e5, 1.5e-3, 0b01, 0o17 };
+const b = x[0..5];
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (anonymous_struct_initializer
+      (initializer_list
+        (integer)
+        (float)
+        (binary_expression
+          (integer)
+          (integer))
+        (float)
+        (float)
+        (float)
+        (integer)
+        (integer))))
+  (variable_declaration
+    (identifier)
+    (index_expression
+      (identifier)
+      (range_expression
+        (integer)
+        (integer)))))
+
+================================================================================
+Destructuring that declares variables
+================================================================================
+
+fn f() void {
+    const a, var b: u8 = g();
+    a, const c = g();
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (builtin_type)
+    (block
+      (variable_declaration
+        (identifier)
+        (identifier)
+        (builtin_type)
+        (call_expression
+          (identifier)
+          (arguments)))
+      (expression_statement
+        (assignment_expression
+          (identifier)
+          (variable_declaration
+            (identifier))
+          (call_expression
+            (identifier)
+            (arguments)))))))
+
+================================================================================
+Conditional types as operands of other types
+================================================================================
+
+fn f() anyerror!if (a) T else ?U {}
+fn g() ?if (a) T else U {}
+fn h() if (a) []T else E!U {}
+const a = []if (b) T else U{};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_declaration
+    (identifier)
+    (parameters)
+    (error_union_type
+      (builtin_type)
+      (if_expression
+        (identifier)
+        (identifier)
+        (nullable_type
+          (identifier))))
+    (block))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (nullable_type
+      (if_expression
+        (identifier)
+        (identifier)
+        (identifier)))
+    (block))
+  (function_declaration
+    (identifier)
+    (parameters)
+    (if_expression
+      (identifier)
+      (slice_type
+        (identifier))
+      (error_union_type
+        (identifier)
+        (identifier)))
+    (block))
+  (variable_declaration
+    (identifier)
+    (struct_initializer
+      (slice_type
+        (if_expression
+          (identifier)
+          (identifier)
+          (identifier)))
+      (initializer_list))))
+
+================================================================================
+Sentinels that start like the target of a label
+================================================================================
+
+const a = b[0.. :{}];
+const a = b[0..c.d :switch (e) { else => 0 }];
+const a = b[0..c :{}];
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (index_expression
+      (identifier)
+      (range_expression
+        (integer))
+      (block)))
+  (variable_declaration
+    (identifier)
+    (index_expression
+      (identifier)
+      (range_expression
+        (integer)
+        (field_expression
+          (identifier)
+          (identifier)))
+      (switch_expression
+        (identifier)
+        (switch_case
+          (integer)))))
+  (variable_declaration
+    (identifier)
+    (index_expression
+      (identifier)
+      (range_expression
+        (integer)
+        (block
+          (block_label
+            (identifier)))))))
+
+================================================================================
+Assembly clobbers chosen by a switch
+================================================================================
+
+const a = asm ("nop" ::: switch (b) { else => .{} });
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (asm_expression
+      (string
+        (string_content))
+      (asm_output
+        (asm_input
+          (asm_clobbers
+            (switch_expression
+              (identifier)
+              (switch_case
+                (anonymous_struct_initializer
+                  (initializer_list))))))))))

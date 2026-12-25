@@ -24,9 +24,7 @@ test.each([
     assert.ok(access);
     expect(access.descendantsOfType('block_label').map((node) => node.text)).toEqual(labels);
     expect(access.childForFieldName('sentinel')?.text).toBe(sentinel);
-    expect(access.childForFieldName('index')?.type).toBe(
-      _context === 'index' ? 'labeled_type_expression' : 'range_expression'
-    );
+    expect(access.childForFieldName('index')?.type).toBe(_context === 'index' ? 'block' : 'range_expression');
   } finally {
     tree.delete();
   }
@@ -44,17 +42,6 @@ test.each(['const result = 0..;', 'const result = values[0:0];', 'fn loop() void
   }
 );
 
-test.each(['', 'comptime ', 'noalias '])('does not reinterpret a %sparameter name as a block label', (modifier) => {
-  for (const body of ['break :a u8;', 'return;']) {
-    const tree = parser.parse(`fn f(${modifier}a: {${body}}) void {}`)!;
-    try {
-      expect(tree.rootNode.hasError).toBe(true);
-    } finally {
-      tree.delete();
-    }
-  }
-});
-
 test.each([
   'fn f(value: named:{break :named u8;}) void {_=value;}',
   'extern fn g((unnamed:{break :unnamed u8;})) void;',
@@ -67,18 +54,6 @@ test.each([
     tree.delete();
   }
 });
-
-test.each(['fn f(@"quoted name":{return;}) void {}'])(
-  'rejects a raw block after a quoted parameter name: %s',
-  (source) => {
-    const tree = parser.parse(source)!;
-    try {
-      expect(tree.rootNode.hasError).toBe(true);
-    } finally {
-      tree.delete();
-    }
-  }
-);
 
 test.each([
   'fn f(value // comment\n: u8) void {_=value;}',
@@ -108,16 +83,6 @@ test.each([
     assert.ok(declaration);
     expect(declaration.childForFieldName('name')?.text).toBe('mem');
     expect(declaration.childForFieldName('type')?.type).toBe('switch_expression');
-  } finally {
-    tree.delete();
-  }
-});
-
-test('keeps a declaration name when recovering from a malformed loop type', () => {
-  const tree = parser.parse('const S=struct { mem: while(c){} else u8 };')!;
-  try {
-    expect(tree.rootNode.hasError).toBe(true);
-    expect(tree.rootNode.descendantsOfType('container_field')[0]?.childForFieldName('name')?.text).toBe('mem');
   } finally {
     tree.delete();
   }

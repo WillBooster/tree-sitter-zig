@@ -18,21 +18,22 @@ which upstream's tree-sitter runtimes reject. Tests use the WillBooster/tree-sit
 examples use 53.x and the web package supports `^33.4.0 || ^36.0.3 || ^38.0.0 || ^52.0.2 || ^53.0.2`. It parses as the parser in upstream's
 1.1.2 packages does, with these exceptions:
 
-- A range outside slice brackets or a `for` operand is a syntax error. A sentinel also requires a range,
+- A range is a syntax error outside slice brackets, `for` operands, and `switch` cases. In these positions, `..` and
+  `...` are interchangeable and produce a `range_expression`. A sentinel also requires a range,
   so `a[0:0]` is a syntax error. In `for (0..(n))`, `for (0..&x)`, and `for (0..-n)`, the expression
   after `..` is the right operand of the range. Upstream's packaged parser can use the open range as
   the start of a larger expression in these positions.
 - The names `true`, `false`, `null`, and `undefined` can label blocks in statements and expressions or name parameters.
-- Labeled blocks used as indices or slice bounds retain their `block_label` inside the expression,
-  instead of splitting the label colon into an index and a sentinel.
+- A `block_label` is the first child of the `block`, loop, or `switch_expression` that it labels, also in indices and
+  slice bounds, instead of splitting the label colon into an index and a sentinel. The wrapper nodes `labeled_statement`,
+  `labeled_type_expression`, and `block_expression` do not exist.
 - A NUL character inside a token such as a string or a comment is part of that token, where upstream's lexer reports
   an error.
 - Multiline strings expose each `\\` line delimiter and nonempty `string_content` children. Line endings are outside
   the content nodes.
-- `///` and `//!` produce `doc_comment` and `container_doc_comment` nodes. Their `doc_comment_content` children
-  exclude the prefix and include the line ending when present.
-  An empty comment at EOF has no content child. Ordinary comments, including `////`, remain `comment` nodes.
-  Code that handles every comment kind must match all three node types.
+- `///` and `//!` produce `doc_comment` and `container_doc_comment` nodes without children, which end before the line
+  ending. Ordinary comments, including `////`, remain `comment` nodes. Code that handles every comment kind must match
+  all three node types.
 
 - Error sets are accepted directly as container field types, and pointer, slice and array element types may be conditional.
 - `async`, `await`, and `usingnamespace` are ordinary identifiers. Removed `usingnamespace` declarations produce syntax
@@ -48,10 +49,14 @@ examples use 53.x and the web package supports `^33.4.0 || ^36.0.3 || ^38.0.0 ||
 - Declaration modifiers (`pub`, `export`, `extern`, `threadlocal`, `inline`, `noinline`) and the `align`, `addrspace`,
   `linksection`, and `callconv` attributes of declarations and function types are accepted in any order and
   combination. Pointer alignment, including bit ranges such as `align(4:2:8)`, produces a `byte_alignment` node.
-- `comptime` before a type is accepted only on parameters and container fields.
+- `comptime` before a type without a name, as in `fn (comptime type) void`, is a `comptime_expression`.
 - Quoted identifiers such as `@"hello world"` are `identifier` nodes without children.
 - Types are not grouped under `type_expression` or `primary_type_expression` supertypes; `expression` lists them
-  directly.
+  directly. A conditional type is an `if_expression`.
+- `builtin_type` and `boolean` nodes have no children. Number literals accept any letters, digits, and
+  underscores after the first digit, without checking them against the base, so `0b12` is one `integer`.
+- The arguments of a call are in an `arguments` node, as those of a builtin call are.
+- The operands of an assembly expression are `asm_operand` nodes in `asm_output` and `asm_input`.
 - `catch` groups to the left like `orelse`, so `a catch b catch c` and `a catch b orelse c` nest the leftmost
   operation innermost.
 - Boolean negation is a `unary_expression`. Inferred error unions (`!T`) occur only in function return types;
@@ -59,9 +64,10 @@ examples use 53.x and the web package supports `^33.4.0 || ^36.0.3 || ^38.0.0 ||
   unions (`E!T`) retain their error and payload types.
 - Empty `struct`, `opaque`, `enum`, and `union` declarations have no fields, instead of synthesized zero-width
   `container_field` and `identifier` nodes.
-- Assignments occur in statement positions, loop continuations, and single-assignment switch prongs.
-  Plain block assignments, `else` alternatives, and `comptime` assignments retain `variable_declaration` nodes.
-  `assignment_expression` nodes expose `left`, `operator`, and `right` fields.
+- Assignments occur in statement positions, loop continuations, and single-assignment switch prongs. They are
+  `assignment_expression` nodes with `left`, `operator`, and `right` fields. A destructuring statement that starts with
+  `const` or `var` is a `variable_declaration`; one that starts with an expression is an `assignment_expression`, in
+  which each declared variable is a `variable_declaration` in the `left` field.
   Struct field initializers produce `field_initializer` nodes with `name` and `value` fields.
 
 ## Support Scope

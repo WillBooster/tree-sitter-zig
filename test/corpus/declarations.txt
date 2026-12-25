@@ -98,11 +98,13 @@ extern "c" fn write(fd: c_int, buf: [*]const u8, len: usize) isize;
         (identifier)
         (call_expression
           function: (identifier)
-          (integer)
-          (integer)))
-      (variable_declaration
-        (identifier)
-        (identifier))))
+          (arguments
+            (integer)
+            (integer))))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (identifier)))))
   (function_declaration
     name: (identifier)
     parameters: (parameters
@@ -120,9 +122,10 @@ extern "c" fn write(fd: c_int, buf: [*]const u8, len: usize) isize;
         member: (identifier)))
     type: (builtin_type)
     body: (block
-      (variable_declaration
-        (identifier)
-        (identifier))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (identifier)))
       (expression_statement
         (return_expression
           (identifier)))))
@@ -191,14 +194,15 @@ comptime {
                 object: (identifier)
                 member: (identifier))
               member: (identifier))
-            (builtin_function
-              (builtin_identifier)
-              (arguments
-                (builtin_type)
-                (integer)))
-            (binary_expression
-              left: (integer)
-              right: (integer)))))))
+            (arguments
+              (builtin_function
+                (builtin_identifier)
+                (arguments
+                  (builtin_type)
+                  (integer)))
+              (binary_expression
+                left: (integer)
+                right: (integer))))))))
   (test_declaration
     (identifier)
     (block
@@ -208,24 +212,23 @@ comptime {
             (identifier)
             type: (builtin_type)
             (integer))
-          (labeled_statement
-            (while_statement
-              condition: (binary_expression
-                left: (identifier)
-                right: (integer))
-              (assignment_expression
-                left: (identifier)
-                right: (integer))
-              body: (block_expression
-                (block))))))))
+          (while_statement
+            condition: (binary_expression
+              left: (identifier)
+              right: (integer))
+            (assignment_expression
+              left: (identifier)
+              right: (integer))
+            body: (block))))))
   (comptime_declaration
     (block
-      (variable_declaration
-        (identifier)
-        (builtin_function
-          (builtin_identifier)
-          (arguments
-            (builtin_type)))))))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (builtin_function
+            (builtin_identifier)
+            (arguments
+              (builtin_type))))))))
 
 ================================================================================
 Variable declarations and doc comments
@@ -242,10 +245,8 @@ const x = 1; // trailing
 --------------------------------------------------------------------------------
 
 (source_file
-  (container_doc_comment
-    (doc_comment_content))
-  (doc_comment
-    (doc_comment_content))
+  (container_doc_comment)
+  (doc_comment)
   (variable_declaration
     (identifier)
     (builtin_function
@@ -272,13 +273,24 @@ const E = union {};
 ---
 
 (source_file
-  (variable_declaration (identifier) (struct_declaration))
-  (variable_declaration (identifier) (opaque_declaration))
   (variable_declaration
     (identifier)
-    (if_expression (boolean) (builtin_type) (struct_declaration)))
-  (variable_declaration (identifier) (enum_declaration))
-  (variable_declaration (identifier) (union_declaration)))
+    (struct_declaration))
+  (variable_declaration
+    (identifier)
+    (opaque_declaration))
+  (variable_declaration
+    (identifier)
+    (if_expression
+      (boolean)
+      (builtin_type)
+      (struct_declaration)))
+  (variable_declaration
+    (identifier)
+    (enum_declaration))
+  (variable_declaration
+    (identifier)
+    (union_declaration)))
 
 ================================================================================
 Removed keywords as container fields
@@ -293,12 +305,21 @@ const Tags = enum { usingnamespace, async, await };
   (variable_declaration
     (identifier)
     (struct_declaration
-      (container_field name: (identifier) type: (builtin_type))
-      (container_field name: (identifier) type: (builtin_type))
-      (container_field name: (identifier) type: (builtin_type))))
+      (container_field
+        name: (identifier)
+        type: (builtin_type))
+      (container_field
+        name: (identifier)
+        type: (builtin_type))
+      (container_field
+        name: (identifier)
+        type: (builtin_type))))
   (variable_declaration
     (identifier)
     (enum_declaration
-      (container_field name: (identifier))
-      (container_field name: (identifier))
-      (container_field name: (identifier)))))
+      (container_field
+        name: (identifier))
+      (container_field
+        name: (identifier))
+      (container_field
+        name: (identifier)))))

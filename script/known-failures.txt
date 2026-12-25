@@ -88,30 +88,12 @@ examples/zig/test/cases/compile_errors/invalid_exponent_in_float_literal-2.zig
 examples/zig/test/cases/compile_errors/invalid_float_literal.zig
 examples/zig/test/cases/compile_errors/invalid_legacy_unicode_escape.zig
 examples/zig/test/cases/compile_errors/invalid_pointer_syntax.zig
-examples/zig/test/cases/compile_errors/invalid_underscore_placement_in_float_literal-10.zig
-examples/zig/test/cases/compile_errors/invalid_underscore_placement_in_float_literal-11.zig
-examples/zig/test/cases/compile_errors/invalid_underscore_placement_in_float_literal-12.zig
-examples/zig/test/cases/compile_errors/invalid_underscore_placement_in_float_literal-13.zig
-examples/zig/test/cases/compile_errors/invalid_underscore_placement_in_float_literal-14.zig
-examples/zig/test/cases/compile_errors/invalid_underscore_placement_in_float_literal-2.zig
-examples/zig/test/cases/compile_errors/invalid_underscore_placement_in_float_literal-3.zig
-examples/zig/test/cases/compile_errors/invalid_underscore_placement_in_float_literal-4.zig
-examples/zig/test/cases/compile_errors/invalid_underscore_placement_in_float_literal-5.zig
-examples/zig/test/cases/compile_errors/invalid_underscore_placement_in_float_literal-6.zig
-examples/zig/test/cases/compile_errors/invalid_underscore_placement_in_float_literal-7.zig
-examples/zig/test/cases/compile_errors/invalid_underscore_placement_in_float_literal-9.zig
-examples/zig/test/cases/compile_errors/invalid_underscore_placement_in_int_literal-1.zig
-examples/zig/test/cases/compile_errors/invalid_underscore_placement_in_int_literal-2.zig
-examples/zig/test/cases/compile_errors/invalid_underscore_placement_in_int_literal-3.zig
-examples/zig/test/cases/compile_errors/invalid_underscore_placement_in_int_literal-4.zig
-examples/zig/test/cases/compile_errors/missing_digit_after_base.zig
 examples/zig/test/cases/compile_errors/non-extern_function_with_var_args.zig
 examples/zig/test/cases/compile_errors/normal_string_with_newline.zig
 examples/zig/test/cases/compile_errors/suspend_inside_suspend_block.zig
 examples/zig/test/cases/compile_errors/unused_variable_error_on_errdefer.zig
 examples/zig/test/cases/compile_errors/usingnamespace_with_wrong_type.zig
 examples/zig/test/cases/llvm/f_segment_address_space_reading_and_writing.zig
-examples/zig/test/cases/redundant_comptime.0.zig
 examples/zig/test/cases/safety/awaiting twice.zig
 examples/zig/test/cases/safety/error return trace across suspend points.zig
 examples/zig/test/cases/safety/invalid resume of async function.zig
