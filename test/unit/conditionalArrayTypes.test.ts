@@ -20,7 +20,7 @@ test('parses conditional array elements at their expected source ranges', () => 
     expect(tree.rootNode.hasError).toBe(false);
     const captured = tree.rootNode
       .descendantsOfType('array_type')
-      .flatMap((node) => node.namedChildren.filter((child) => child.type === 'if_type_expression'));
+      .flatMap((node) => node.namedChildren.filter((child) => child.type === 'if_expression'));
     expect(captured.map((node) => node.text)).toEqual([
       'if (true) u8 else u16',
       'if (false) u8 else u16',
