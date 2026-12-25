@@ -52,8 +52,8 @@ examples use 53.x and the web package supports `^33.4.0 || ^36.0.3 || ^38.0.0 ||
 - Quoted identifiers such as `@"hello world"` are `identifier` nodes without children.
 - Types are not grouped under `type_expression` or `primary_type_expression` supertypes; `expression` lists them
   directly. A conditional type is an `if_expression`.
-- `builtin_type` and `boolean` nodes have no children. Number literals follow Zig's tokenizer, which leaves checks such
-  as the digits of a base to later phases, so `0b12` is one `integer`.
+- `builtin_type` and `boolean` nodes have no children. Number literals accept any letters, digits, and
+  underscores after the first digit, without checking them against the base, so `0b12` is one `integer`.
 - The arguments of a call are in an `arguments` node, as those of a builtin call are.
 - A range in a `switch` case is a `range_expression`.
 - The operands of an assembly expression are `asm_operand` nodes in `asm_output` and `asm_input`.
