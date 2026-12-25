@@ -360,3 +360,26 @@ const a = b[0..c :{}];
         (block
           (block_label
             (identifier)))))))
+
+================================================================================
+Assembly clobbers chosen by a switch
+================================================================================
+
+const a = asm ("nop" ::: switch (b) { else => .{} });
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (asm_expression
+      (string
+        (string_content))
+      (asm_output
+        (asm_input
+          (asm_clobbers
+            (switch_expression
+              (identifier)
+              (switch_case
+                (anonymous_struct_initializer
+                  (initializer_list))))))))))
