@@ -14,8 +14,8 @@ to its authors and contributors. This is not an official release of that project
 
 This fork builds on the grammar of upstream's version 1.1.2 and generates the parser with the
 [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries ABI `0x57420015`,
-which upstream's tree-sitter runtimes reject. Tests use the WillBooster/tree-sitter runtime 38.0.0. The Rust
-examples use 38.x and the web package supports `^33.4.0 || ^36.0.3 || ^38.0.0`. It parses as the parser in upstream's
+which upstream's tree-sitter runtimes reject. Tests use the WillBooster/tree-sitter runtime 52.0.2. The Rust
+examples use 52.x and the web package supports `^33.4.0 || ^36.0.3 || ^38.0.0 || ^52.0.2`. It parses as the parser in upstream's
 1.1.2 packages does, with these exceptions:
 
 - A range outside slice brackets or a `for` operand is a syntax error. A sentinel also requires a range,
@@ -77,7 +77,7 @@ recovery produces may change; such changes are released as new major versions.
 ## Usage
 
 The npm package ships `tree-sitter-zig.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) in the range `^33.4.0 || ^36.0.3 || ^38.0.0`, which runs in Node.js, Bun, browsers, and Cloudflare Workers.
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) in the range `^33.4.0 || ^36.0.3 || ^38.0.0 || ^52.0.2`, which runs in Node.js, Bun, browsers, and Cloudflare Workers.
 In Node.js and Bun, load the grammar from its path:
 
 ```js
@@ -125,7 +125,7 @@ In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-
 fuzzed with:
 
 ```sh
-cargo add willbooster-tree-sitter@38.0.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@52.0.2 --rename tree-sitter
 cargo add willbooster-tree-sitter-zig --rename tree-sitter-zig
 ```
 
