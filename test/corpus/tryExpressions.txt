@@ -20,10 +20,12 @@ fn f() !i32 {
           (binary_expression
             left: (try_expression
               (call_expression
-                function: (identifier)))
+                function: (identifier)
+                (arguments)))
             right: (binary_expression
               left: (unary_expression
                 argument: (try_expression
                   (call_expression
-                    function: (identifier))))
+                    function: (identifier)
+                    (arguments))))
               right: (integer))))))))

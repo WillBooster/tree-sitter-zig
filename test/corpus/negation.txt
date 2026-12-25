@@ -76,7 +76,8 @@ const Callback = *const fn () !List(T);
     (error_union_type
       (call_expression
         (identifier)
-        (identifier)))
+        (arguments
+          (identifier))))
     (block
       (variable_declaration
         (identifier)
@@ -99,7 +100,8 @@ const Callback = *const fn () !List(T);
         (error_union_type
           (call_expression
             (identifier)
-            (identifier)))))))
+            (arguments
+              (identifier))))))))
 
 ================================================================================
 Conditional error union payloads
@@ -117,7 +119,7 @@ fn read(comptime wide: bool) !if (wide) u64 else u32 {}
         (identifier)
         (builtin_type)))
     (error_union_type
-      (if_type_expression
+      (if_expression
         (identifier)
         (builtin_type)
         (builtin_type)))

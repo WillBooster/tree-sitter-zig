@@ -42,14 +42,14 @@ fn barrier() void {
   (variable_declaration
     (identifier)
     (slice_type
-      (if_type_expression
+      (if_expression
         (identifier)
         (builtin_type)
         (builtin_type))))
   (variable_declaration
     (identifier)
     (pointer_type
-      (if_type_expression
+      (if_expression
         (identifier)
         (builtin_type)
         (builtin_type))))

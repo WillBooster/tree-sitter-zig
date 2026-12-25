@@ -35,29 +35,27 @@ fn f(opt: ?u32, res: anyerror!u32) u32 {
         condition: (identifier)
         (payload
           (identifier))
-        body: (block_expression
-          (block
-            (expression_statement
-              (return_expression
-                (identifier)))))
+        body: (block
+          (expression_statement
+            (return_expression
+              (identifier))))
         (else_clause
           alternative: (if_statement
             condition: (identifier)
             (payload
               (identifier))
-            body: (block_expression
-              (block
-                (expression_statement
-                  (return_expression
-                    (identifier)))))
+            body: (block
+              (expression_statement
+                (return_expression
+                  (identifier))))
             (else_clause
               (payload
                 (identifier))
-              alternative: (labeled_statement
-                (block
-                  (variable_declaration
-                    (identifier)
-                    (identifier))))))))
+              alternative: (block
+                (expression_statement
+                  (assignment_expression
+                    left: (identifier)
+                    right: (identifier))))))))
       (variable_declaration
         (identifier)
         (if_expression
@@ -111,90 +109,83 @@ fn g(items: []const u8) usize {
         (identifier)
         type: (builtin_type)
         (integer))
-      (labeled_statement
-        (for_statement
+      (for_statement
+        (identifier)
+        (range_expression
+          left: (integer))
+        (payload
           (identifier)
-          (range_expression
-            left: (integer))
-          (payload
-            (identifier)
-            (identifier))
-          body: (block_expression
-            (block
+          (identifier))
+        body: (block
+          (if_statement
+            condition: (binary_expression
+              left: (identifier)
+              right: (integer))
+            body: (continue_expression))
+          (expression_statement
+            (assignment_expression
+              left: (identifier)
+              right: (identifier)))))
+      (while_statement
+        (block_label
+          (identifier))
+        condition: (boolean)
+        body: (block
+          (for_statement
+            (block_label
+              (identifier))
+            (range_expression
+              left: (integer)
+              right: (integer))
+            (payload
+              (identifier))
+            body: (block
               (if_statement
                 condition: (binary_expression
                   left: (identifier)
                   right: (integer))
-                body: (continue_expression))
-              (variable_declaration
-                (identifier)
-                (identifier))))))
-      (labeled_statement
-        (block_label
-          (identifier))
-        (while_statement
-          condition: (boolean)
-          body: (block_expression
-            (block
-              (labeled_statement
-                (block_label
-                  (identifier))
-                (for_statement
-                  (range_expression
-                    left: (integer)
-                    right: (integer))
-                  (payload
-                    (identifier))
-                  body: (block_expression
-                    (block
-                      (if_statement
-                        condition: (binary_expression
-                          left: (identifier)
-                          right: (integer))
-                        body: (break_expression
-                          (break_label
-                            (identifier))))
-                      (if_statement
-                        condition: (binary_expression
-                          left: (identifier)
-                          right: (integer))
-                        body: (continue_expression
-                          (break_label
-                            (identifier))))))))))))
+                body: (break_expression
+                  (break_label
+                    (identifier))))
+              (if_statement
+                condition: (binary_expression
+                  left: (identifier)
+                  right: (integer))
+                body: (continue_expression
+                  (break_label
+                    (identifier))))))))
       (variable_declaration
         (identifier)
         type: (nullable_type
           (builtin_type))
         (integer))
-      (labeled_statement
-        (while_statement
-          condition: (identifier)
-          (payload
-            (identifier))
-          (assignment_expression
-            left: (identifier))
-          body: (block_expression
-            (block
-              (variable_declaration
-                (identifier)
-                (identifier))))
-          (else_clause
-            alternative: (labeled_statement
-              (block
-                (variable_declaration
-                  (identifier)
-                  (integer)))))))
-      (labeled_statement
-        (for_statement
-          (anonymous_struct_initializer
-            (initializer_list
-              (integer)
-              (integer)))
-          (payload
-            (identifier))
-          body: (assignment_expression
-            left: (identifier)
-            right: (identifier))))
+      (while_statement
+        condition: (identifier)
+        (payload
+          (identifier))
+        (assignment_expression
+          left: (identifier))
+        body: (block
+          (expression_statement
+            (assignment_expression
+              left: (identifier)
+              right: (identifier))))
+        (else_clause
+          alternative: (block
+            (expression_statement
+              (assignment_expression
+                left: (identifier)
+                right: (integer))))))
+      (for_statement
+        (anonymous_struct_initializer
+          (initializer_list
+            (integer)
+            (integer)))
+        (payload
+          (identifier))
+        body: (assignment_expression
+          left: (identifier)
+          right: (identifier)))
       (expression_statement
         (return_expression
           (identifier))))))
@@ -245,21 +236,21 @@ fn h(x: u8, v: Value) u8 {
             (integer)
             (integer))
           (switch_case
-            (integer)
-            (integer)
+            (range_expression
+              left: (integer)
+              right: (integer))
             (payload
               (identifier))
             (identifier))
           (switch_case
-            (labeled_type_expression
+            (block
               (block_label
                 (identifier))
-              (block
-                (expression_statement
-                  (break_expression
-                    (break_label
-                      (identifier))
-                    (integer))))))))
+              (expression_statement
+                (break_expression
+                  (break_label
+                    (identifier))
+                  (integer)))))))
       (switch_expression
         (identifier)
         (switch_case
@@ -320,26 +311,30 @@ fn k(allocator: Allocator) !void {
             function: (field_expression
               object: (identifier)
               member: (identifier))
-            (builtin_type)
-            (integer))))
+            (arguments
+              (builtin_type)
+              (integer)))))
       (defer_statement
         (expression_statement
           (call_expression
             function: (field_expression
               object: (identifier)
               member: (identifier))
-            (identifier))))
+            (arguments
+              (identifier)))))
       (errdefer_statement
         (expression_statement
           (call_expression
             function: (identifier)
-            (identifier))))
+            (arguments
+              (identifier)))))
       (variable_declaration
         (identifier)
         (catch_expression
           (call_expression
             function: (identifier)
-            (identifier))
+            (arguments
+              (identifier)))
           (payload
             (identifier))
           (switch_expression
@@ -355,14 +350,17 @@ fn k(allocator: Allocator) !void {
         (identifier)
         (binary_expression
           left: (call_expression
-            function: (identifier))
+            function: (identifier)
+            (arguments))
           right: (return_expression)))
-      (variable_declaration
-        (identifier)
-        (identifier))
-      (variable_declaration
-        (identifier)
-        (identifier))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (identifier)))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (identifier)))
       (nosuspend_statement
         (block))
       (suspend_statement
@@ -399,18 +397,22 @@ fn m() void {
         (identifier)
         type: (builtin_type)
         (integer))
-      (variable_declaration
-        (identifier)
-        (integer))
-      (variable_declaration
-        (identifier)
-        (integer))
-      (variable_declaration
-        (identifier)
-        (integer))
-      (variable_declaration
-        (identifier)
-        (integer))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (integer)))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (integer)))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (integer)))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (integer)))
       (variable_declaration
         (identifier)
         (identifier)
@@ -418,17 +420,18 @@ fn m() void {
           (initializer_list
             (identifier)
             (identifier))))
-      (labeled_statement
-        (block
-          (variable_declaration
-            (identifier)
-            (identifier))
-          (variable_declaration
-            (identifier)
-            (identifier))))
-      (variable_declaration
-        (identifier)
-        (identifier)))))
+      (block
+        (variable_declaration
+          (identifier)
+          (identifier))
+        (expression_statement
+          (assignment_expression
+            left: (identifier)
+            right: (identifier))))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (identifier))))))
 
 ================================================================================
 Block labels using primitive value names
@@ -447,22 +450,20 @@ fn f() void {
     (parameters)
     (builtin_type)
     (block
-      (labeled_statement
+      (block
         (block_label
           (identifier))
+        (expression_statement
+          (break_expression
+            (break_label
+              (identifier)))))
+      (variable_declaration
+        (identifier)
         (block
+          (block_label
+            (identifier))
           (expression_statement
             (break_expression
               (break_label
-                (identifier))))))
-      (variable_declaration
-        (identifier)
-        (labeled_type_expression
-          (block_label
-            (identifier))
-          (block
-            (expression_statement
-              (break_expression
-                (break_label
-                  (identifier))
-                (boolean)))))))))
+                (identifier))
+              (boolean))))))))

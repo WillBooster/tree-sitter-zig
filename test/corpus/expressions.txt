@@ -257,11 +257,12 @@ const h = obj.method().field[2].*;
     (identifier)
     (call_expression
       function: (identifier)
-      (integer)
-      (string
-        (string_content))
-      (field_expression
-        member: (identifier))))
+      (arguments
+        (integer)
+        (string
+          (string_content))
+        (field_expression
+          member: (identifier)))))
   (variable_declaration
     (identifier)
     (call_expression
@@ -270,9 +271,10 @@ const h = obj.method().field[2].*;
           object: (identifier)
           member: (identifier))
         member: (identifier))
-      (builtin_type)
-      (identifier)
-      (identifier)))
+      (arguments
+        (builtin_type)
+        (identifier)
+        (identifier))))
   (variable_declaration
     (identifier)
     (index_expression
@@ -323,7 +325,8 @@ const h = obj.method().field[2].*;
           object: (call_expression
             function: (field_expression
               object: (identifier)
-              member: (identifier)))
+              member: (identifier))
+            (arguments))
           member: (identifier))
         index: (integer)))))
 
@@ -417,7 +420,8 @@ fn n() void {
     (comptime_expression
       (call_expression
         function: (identifier)
-        (integer))))
+        (arguments
+          (integer)))))
   (variable_declaration
     (identifier)
     (builtin_function
@@ -432,16 +436,18 @@ fn n() void {
       (variable_declaration
         (identifier)
         (call_expression
-          function: (identifier)))
+          function: (identifier)
+          (arguments)))
       (variable_declaration
         (identifier)
         (identifier))
       (expression_statement
         (resume_expression
           (identifier)))
-      (variable_declaration
-        (identifier)
-        (identifier)))))
+      (expression_statement
+        (assignment_expression
+          left: (identifier)
+          right: (identifier))))))
 
 ================================================================================
 Assembly
@@ -476,18 +482,18 @@ fn syscall1(number: usize, arg1: usize) usize {
             (string
               (string_content))
             (asm_output
-              (asm_output_item
+              (asm_operand
                 (identifier)
                 (string
                   (string_content))
                 (builtin_type))
               (asm_input
-                (asm_input_item
+                (asm_operand
                   (identifier)
                   (string
                     (string_content))
                   (identifier))
-                (asm_input_item
+                (asm_operand
                   (identifier)
                   (string
                     (string_content))

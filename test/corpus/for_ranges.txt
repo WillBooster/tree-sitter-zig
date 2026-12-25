@@ -22,33 +22,27 @@ fn f(n: usize, x: usize) void {
         type: (builtin_type)))
     type: (builtin_type)
     body: (block
-      (labeled_statement
-        (for_statement
-          (range_expression
-            left: (integer)
-            right: (parenthesized_expression
-              (identifier)))
-          (payload
-            (identifier))
-          body: (block_expression
-            (block))))
-      (labeled_statement
-        (for_statement
-          (range_expression
-            left: (integer)
-            right: (unary_expression
-              argument: (identifier)))
-          (payload
-            (identifier))
-          body: (block_expression
-            (block))))
-      (labeled_statement
-        (for_statement
-          (range_expression
-            left: (integer)
-            right: (unary_expression
-              argument: (identifier)))
-          (payload
-            (identifier))
-          body: (block_expression
-            (block)))))))
+      (for_statement
+        (range_expression
+          left: (integer)
+          right: (parenthesized_expression
+            (identifier)))
+        (payload
+          (identifier))
+        body: (block))
+      (for_statement
+        (range_expression
+          left: (integer)
+          right: (unary_expression
+            argument: (identifier)))
+        (payload
+          (identifier))
+        body: (block))
+      (for_statement
+        (range_expression
+          left: (integer)
+          right: (unary_expression
+            argument: (identifier)))
+        (payload
+          (identifier))
+        body: (block)))))
