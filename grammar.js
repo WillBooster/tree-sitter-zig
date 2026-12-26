@@ -7,42 +7,10 @@
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
-const builtinTypes = [
-  'bool',
-  'f16',
-  'f32',
-  'f64',
-  'f128',
-  'void',
-  'type',
-  'anyerror',
-  'anyopaque',
-  'anytype',
-  'noreturn',
-  'isize',
-  'usize',
-  'comptime_int',
-  'comptime_float',
-  'c_short',
-  'c_ushort',
-  'c_int',
-  'c_uint',
-  'c_long',
-  'c_ulong',
-  'c_longlong',
-  'c_ulonglong',
-  'c_longdouble',
-  /u0|[iu][1-9][0-9]*/,
-];
-
 module.exports = grammar({
   name: 'zig',
 
-  externals: $ => [$._line_content, $._empty_line_content, $._error_sentinel, $._expression_colon, $._label_colon],
-
-  // After an expression that is one identifier, the scanner decides whether a colon ends a label. A colon that can follow
-  // an expression must therefore always be written as `expressionColon($)`, never as ':'.
-  mergeableExternals: $ => [$._expression_colon],
+  externals: $ => [$._line_content, $._empty_line_content, $._error_sentinel, $._label_colon],
 
   extras: $ => [
     $.comment,
@@ -120,7 +88,7 @@ module.exports = grammar({
 
     _named_declaration_prefix: $ => prec(1, seq(
       optional(choice('comptime', 'noalias')),
-      field('name', nameOrPrimitive($)),
+      field('name', $.identifier),
       choice(':', alias($._label_colon, ':')),
     )),
 
@@ -320,7 +288,7 @@ module.exports = grammar({
 
     payload: $ => seq('|', optionalCommaSep1(seq(optional('*'), $.identifier)), '|'),
 
-    byte_alignment: $ => seq('align', '(', $.expression, optional(seq(expressionColon($), $.expression, expressionColon($), $.expression)), ')'),
+    byte_alignment: $ => seq('align', '(', $.expression, optional(seq(':', $.expression, ':', $.expression)), ')'),
 
     address_space: $ => seq('addrspace', $._parenthesized),
 
@@ -361,17 +329,13 @@ module.exports = grammar({
       $.call_expression,
       prec.right(alias($._function_prototype, $.function_signature)),
       $.identifier,
-      $.float,
-      $.integer,
-      $.boolean,
+      $.number,
       $.error_type,
       'anyframe',
+      'anytype',
       'unreachable',
-      'undefined',
-      'null',
       $.string,
       $.multiline_string,
-      $.builtin_type,
       $.struct_declaration,
       $.opaque_declaration,
       $.enum_declaration,
@@ -389,9 +353,9 @@ module.exports = grammar({
 
     _asm_operands: $ => seq('(', $.expression, optional($.asm_output), ')'),
 
-    asm_output: $ => seq(expressionColon($), optionalCommaSep($.asm_operand), optional($.asm_input)),
+    asm_output: $ => seq(':', optionalCommaSep($.asm_operand), optional($.asm_input)),
 
-    asm_input: $ => seq(expressionColon($), optionalCommaSep($.asm_operand), optional($.asm_clobbers)),
+    asm_input: $ => seq(':', optionalCommaSep($.asm_operand), optional($.asm_clobbers)),
 
     asm_operand: $ => seq(
       '[',
@@ -404,7 +368,7 @@ module.exports = grammar({
       ')',
     ),
 
-    asm_clobbers: $ => seq(expressionColon($), $.expression),
+    asm_clobbers: $ => seq(':', $.expression),
 
     if_expression: $ => prec.right(seq(
       $._if_prefix,
@@ -596,7 +560,7 @@ module.exports = grammar({
     array_type: $ => prec('prefix_type', seq(
       '[',
       $.expression,
-      optional(seq(expressionColon($), $.expression)),
+      optional(seq(':', $.expression)),
       ']',
       $._prefix_type_operand,
     )),
@@ -620,7 +584,7 @@ module.exports = grammar({
         field('index', $.expression),
         seq(
           field('index', $.range_expression),
-          optional(seq(expressionColon($), field('sentinel', $.expression))),
+          optional(seq(':', field('sentinel', $.expression))),
         ),
       ),
       ']',
@@ -661,10 +625,10 @@ module.exports = grammar({
     parenthesized_expression: $ => seq('(', $.expression, ')'),
 
     block_label: $ => seq(
-      nameOrPrimitive($),
+      $.identifier,
       alias($._label_colon, ':'),
     ),
-    break_label: $ => seq(expressionColon($), $.identifier),
+    break_label: $ => seq(':', $.identifier),
 
     arguments: $ => seq('(', optionalCommaSep($.expression), ')'),
 
@@ -705,17 +669,7 @@ module.exports = grammar({
       '\'',
     ),
 
-    integer: _ => /[0-9][0-9A-Za-z_]*/,
-
-    float: _ => token(prec(1, choice(
-      /[0-9][0-9A-Fa-fx_]*\.[0-9A-Fa-f][0-9A-Fa-f_]*([eEpP][+-]?[0-9_]+)?/,
-      /0x[0-9A-Fa-f_]+[pP][+-]?[0-9_]+/,
-      /[0-9][0-9_]*[eE][+-]?[0-9_]+/,
-    ))),
-
-    boolean: _ => token(choice('true', 'false')),
-
-    builtin_type: _ => token(choice(...builtinTypes)),
+    number: _ => /[0-9]([0-9A-Za-z_]|[eEpP][+-])*(\.([0-9A-Za-z_]|[eEpP][+-])+)?/,
 
     error_type: $ => seq('error', '.', $.identifier),
 
@@ -730,14 +684,6 @@ module.exports = grammar({
     comment: _ => /\/\/([^!\/\r\n][^\r\n]*|\/\/[^\r\n]*)?/,
   },
 });
-
-function expressionColon($) {
-  return alias($._expression_colon, ':');
-}
-
-function nameOrPrimitive($) {
-  return choice($.identifier, alias(choice($.builtin_type, $.boolean, 'undefined', 'null'), $.identifier));
-}
 
 function optionalCommaSep(rule) {
   return optional(optionalCommaSep1(rule));

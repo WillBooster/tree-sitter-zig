@@ -16,6 +16,10 @@
         "named": true
       },
       {
+        "type": "anytype",
+        "named": false
+      },
+      {
         "type": "array_type",
         "named": true
       },
@@ -32,19 +36,11 @@
         "named": true
       },
       {
-        "type": "boolean",
-        "named": true
-      },
-      {
         "type": "break_expression",
         "named": true
       },
       {
         "type": "builtin_function",
-        "named": true
-      },
-      {
-        "type": "builtin_type",
         "named": true
       },
       {
@@ -92,10 +88,6 @@
         "named": true
       },
       {
-        "type": "float",
-        "named": true
-      },
-      {
         "type": "for_expression",
         "named": true
       },
@@ -116,10 +108,6 @@
         "named": true
       },
       {
-        "type": "integer",
-        "named": true
-      },
-      {
         "type": "multiline_string",
         "named": true
       },
@@ -128,15 +116,15 @@
         "named": true
       },
       {
-        "type": "null",
-        "named": false
-      },
-      {
         "type": "null_coercion_expression",
         "named": true
       },
       {
         "type": "nullable_type",
+        "named": true
+      },
+      {
+        "type": "number",
         "named": true
       },
       {
@@ -186,10 +174,6 @@
       {
         "type": "unary_expression",
         "named": true
-      },
-      {
-        "type": "undefined",
-        "named": false
       },
       {
         "type": "union_declaration",
@@ -2546,6 +2530,10 @@
     "named": false
   },
   {
+    "type": "anytype",
+    "named": false
+  },
+  {
     "type": "asm",
     "named": false
   },
@@ -2554,19 +2542,11 @@
     "named": false
   },
   {
-    "type": "boolean",
-    "named": true
-  },
-  {
     "type": "break",
     "named": false
   },
   {
     "type": "builtin_identifier",
-    "named": true
-  },
-  {
-    "type": "builtin_type",
     "named": true
   },
   {
@@ -2645,10 +2625,6 @@
     "named": false
   },
   {
-    "type": "float",
-    "named": true
-  },
-  {
     "type": "fn",
     "named": false
   },
@@ -2669,10 +2645,6 @@
     "named": false
   },
   {
-    "type": "integer",
-    "named": true
-  },
-  {
     "type": "linksection",
     "named": false
   },
@@ -2689,8 +2661,8 @@
     "named": false
   },
   {
-    "type": "null",
-    "named": false
+    "type": "number",
+    "named": true
   },
   {
     "type": "opaque",
@@ -2746,10 +2718,6 @@
   },
   {
     "type": "try",
-    "named": false
-  },
-  {
-    "type": "undefined",
     "named": false
   },
   {

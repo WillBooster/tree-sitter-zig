@@ -8,7 +8,7 @@ const x = 1;
 (source_file
   (variable_declaration
     (identifier)
-    (integer)))
+    (number)))
 
 ================================================================================
 Comment at the end of input without a newline
@@ -20,5 +20,5 @@ const x = 1; // end
 (source_file
   (variable_declaration
     (identifier)
-    (integer))
+    (number))
   (comment))

@@ -26,19 +26,19 @@ const Tuple = struct { u8, bool };
     (struct_declaration
       (container_field
         name: (identifier)
-        type: (builtin_type)
-        (integer))
+        type: (identifier)
+        (number))
       (container_field
         name: (identifier)
-        type: (builtin_type)
-        (integer))
+        type: (identifier)
+        (number))
       (function_declaration
         name: (identifier)
         parameters: (parameters
           (parameter
             name: (identifier)
             type: (identifier)))
-        type: (builtin_type)
+        type: (identifier)
         body: (block
           (expression_statement
             (return_expression
@@ -63,20 +63,20 @@ const Tuple = struct { u8, bool };
   (variable_declaration
     (identifier)
     (struct_declaration
-      (builtin_type)
+      (identifier)
       (container_field
         name: (identifier)
-        type: (builtin_type))
+        type: (identifier))
       (container_field
         name: (identifier)
-        type: (builtin_type))))
+        type: (identifier))))
   (variable_declaration
     (identifier)
     (struct_declaration
       (container_field
-        name: (builtin_type))
+        name: (identifier))
       (container_field
-        name: (builtin_type)))))
+        name: (identifier)))))
 
 ================================================================================
 Enums and unions
@@ -110,12 +110,12 @@ const Raw = extern union {
   (variable_declaration
     (identifier)
     (enum_declaration
-      (builtin_type)
+      (identifier)
       (container_field
         name: (identifier))
       (container_field
         name: (identifier)
-        (integer))
+        (number))
       (container_field
         name: (identifier))
       (container_field
@@ -126,7 +126,7 @@ const Raw = extern union {
           (parameter
             name: (identifier)
             type: (identifier)))
-        type: (builtin_type)
+        type: (identifier)
         body: (block
           (expression_statement
             (return_expression
@@ -139,10 +139,10 @@ const Raw = extern union {
     (union_declaration
       (container_field
         name: (identifier)
-        type: (builtin_type))
+        type: (identifier))
       (container_field
         name: (identifier)
-        type: (builtin_type))
+        type: (identifier))
       (container_field
         name: (identifier))))
   (variable_declaration
@@ -150,12 +150,12 @@ const Raw = extern union {
     (union_declaration
       (container_field
         name: (identifier)
-        type: (builtin_type))
+        type: (identifier))
       (container_field
         name: (identifier)
         type: (array_type
-          (integer)
-          (builtin_type))))))
+          (number)
+          (identifier))))))
 
 ================================================================================
 Pointers, slices, arrays and optionals
@@ -177,56 +177,63 @@ const i: anyerror!?[]const u8 = null;
   (variable_declaration
     (identifier)
     type: (pointer_type
-      (builtin_type)))
+      (identifier))
+    (identifier))
   (variable_declaration
     (identifier)
     type: (pointer_type
-      (builtin_type)))
+      (identifier))
+    (identifier))
   (variable_declaration
     (identifier)
     type: (slice_type
       (byte_alignment
-        (integer))
-      (builtin_type)))
+        (number))
+      (identifier))
+    (identifier))
   (variable_declaration
     (identifier)
     type: (nullable_type
       (pointer_type
-        (builtin_type))))
+        (identifier)))
+    (identifier))
   (variable_declaration
     (identifier)
     type: (array_type
-      (integer)
-      (builtin_type))
+      (number)
+      (identifier))
     (anonymous_struct_initializer
       (initializer_list
-        (integer)
-        (integer)
-        (integer))))
+        (number)
+        (number)
+        (number))))
   (variable_declaration
     (identifier)
     type: (array_type
       (identifier)
-      (integer)
-      (builtin_type))
+      (number)
+      (identifier))
     (dereference_expression
       (string
         (string_content))))
   (variable_declaration
     (identifier)
     type: (pointer_type
-      (builtin_type)))
+      (identifier))
+    (identifier))
   (variable_declaration
     (identifier)
     type: (pointer_type
-      (builtin_type)))
+      (identifier))
+    (identifier))
   (variable_declaration
     (identifier)
     type: (error_union_type
-      error: (builtin_type)
+      error: (identifier)
       ok: (nullable_type
         (slice_type
-          (builtin_type))))))
+          (identifier))))
+    (identifier)))
 
 ================================================================================
 Error sets and function types
@@ -258,23 +265,22 @@ fn parse(text: []const u8) ParseError!u32 {
             name: (identifier)
             type: (nullable_type
               (pointer_type
-                (builtin_type))))
+                (identifier))))
           (parameter
             name: (identifier)
-            type: (builtin_type)))
+            type: (identifier)))
         (calling_convention
           (field_expression
             member: (identifier)))
-        type: (builtin_type))))
+        type: (identifier))))
   (variable_declaration
     (identifier)
     (function_signature
       parameters: (parameters
         (parameter
           name: (identifier)
-          type: (builtin_type))
-        (parameter
-          type: (builtin_type)))
+          type: (identifier))
+        (parameter))
       type: (identifier)))
   (function_declaration
     name: (identifier)
@@ -282,57 +288,23 @@ fn parse(text: []const u8) ParseError!u32 {
       (parameter
         name: (identifier)
         type: (slice_type
-          (builtin_type))))
+          (identifier))))
     type: (error_union_type
       error: (identifier)
-      ok: (builtin_type))
+      ok: (identifier))
     body: (block
       (if_statement
         condition: (binary_expression
           left: (field_expression
             object: (identifier)
             member: (identifier))
-          right: (integer))
+          right: (number))
         body: (return_expression
           (error_type
             (identifier))))
       (expression_statement
         (return_expression
-          (integer))))))
-
-================================================================================
-Zero-bit integer types and identifier boundaries
-================================================================================
-
-const unsigned: u0 = 0;
-const signed: i0 = 0;
-const one: u1 = 0;
-const named: u0Value = 0;
-const escaped: @"i0" = 0;
-
---------------------------------------------------------------------------------
-
-(source_file
-  (variable_declaration
-    (identifier)
-    type: (builtin_type)
-    (integer))
-  (variable_declaration
-    (identifier)
-    type: (identifier)
-    (integer))
-  (variable_declaration
-    (identifier)
-    type: (builtin_type)
-    (integer))
-  (variable_declaration
-    (identifier)
-    type: (identifier)
-    (integer))
-  (variable_declaration
-    (identifier)
-    type: (identifier)
-    (integer)))
+          (number))))))
 
 ================================================================================
 Conditional array element types
@@ -354,74 +326,74 @@ fn consume(items: [2]if (false) u8 else u16) void {
   (variable_declaration
     (identifier)
     (array_type
-      (integer)
+      (number)
       (if_expression
-        condition: (boolean)
-        (builtin_type)
-        (builtin_type))))
+        condition: (identifier)
+        (identifier)
+        (identifier))))
   (variable_declaration
     (identifier)
     (array_type
-      (integer)
-      (integer)
+      (number)
+      (number)
       (if_expression
-        condition: (boolean)
-        (builtin_type)
-        (builtin_type))))
+        condition: (identifier)
+        (identifier)
+        (identifier))))
   (variable_declaration
     (identifier)
     (array_type
-      (integer)
+      (number)
       (array_type
-        (integer)
+        (number)
         (if_expression
-          condition: (boolean)
-          (builtin_type)
-          (builtin_type)))))
+          condition: (identifier)
+          (identifier)
+          (identifier)))))
   (variable_declaration
     (identifier)
     (array_type
-      (integer)
+      (number)
       (if_expression
-        condition: (boolean)
+        condition: (identifier)
         (array_type
-          (integer)
-          (builtin_type))
+          (number)
+          (identifier))
         (array_type
-          (integer)
-          (builtin_type)))))
+          (number)
+          (identifier)))))
   (variable_declaration
     (identifier)
     (array_type
-      (integer)
+      (number)
       (parenthesized_expression
         (if_expression
-          condition: (boolean)
-          (builtin_type)
-          (builtin_type)))))
+          condition: (identifier)
+          (identifier)
+          (identifier)))))
   (variable_declaration
     (identifier)
     (struct_declaration
       (container_field
         name: (identifier)
         type: (array_type
-          (integer)
+          (number)
           (if_expression
-            condition: (boolean)
-            (builtin_type)
-            (builtin_type))))))
+            condition: (identifier)
+            (identifier)
+            (identifier))))))
   (function_declaration
     name: (identifier)
     parameters: (parameters
       (parameter
         name: (identifier)
         type: (array_type
-          (integer)
+          (number)
           (if_expression
-            condition: (boolean)
-            (builtin_type)
-            (builtin_type)))))
-    type: (builtin_type)
+            condition: (identifier)
+            (identifier)
+            (identifier)))))
+    type: (identifier)
     body: (block
       (expression_statement
         (assignment_expression
@@ -476,20 +448,20 @@ const S = struct { a: if (x) if (y) u8 else u16 else u32, b: E!if (x) u8 else if
           (identifier)
           (if_expression
             (identifier)
-            (builtin_type)
-            (builtin_type))
-          (builtin_type)))
+            (identifier)
+            (identifier))
+          (identifier)))
       (container_field
         (identifier)
         (error_union_type
           (identifier)
           (if_expression
             (identifier)
-            (builtin_type)
+            (identifier)
             (if_expression
               (identifier)
-              (builtin_type)
-              (builtin_type))))))))
+              (identifier)
+              (identifier))))))))
 
 ================================================================================
 Pointers to pointers
@@ -506,12 +478,12 @@ const r = a**b;
     (identifier)
     (pointer_type
       (pointer_type
-        (builtin_type))))
+        (identifier))))
   (variable_declaration
     (identifier)
     (pointer_type
       (pointer_type
-        (builtin_type))))
+        (identifier))))
   (variable_declaration
     (identifier)
     (binary_expression

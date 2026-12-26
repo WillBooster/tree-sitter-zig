@@ -23,7 +23,8 @@ examples use 53.x and the web package supports `^33.4.0 || ^36.0.3 || ^38.0.0 ||
   so `a[0:0]` is a syntax error. In `for (0..(n))`, `for (0..&x)`, and `for (0..-n)`, the expression
   after `..` is the right operand of the range. Upstream's packaged parser can use the open range as
   the start of a larger expression in these positions.
-- The names `true`, `false`, `null`, and `undefined` can label blocks in statements and expressions or name parameters.
+- Names that Zig predefines but does not reserve, such as `u8`, `void`, `true`, `null`, and `undefined`, are `identifier`
+  nodes, as in Zig's own parser. `anytype`, `anyframe`, and `unreachable` are keywords.
 - A `block_label` is the first child of the `block`, loop, or `switch_expression` that it labels, also in indices and
   slice bounds, instead of splitting the label colon into an index and a sentinel. The wrapper nodes `labeled_statement`,
   `labeled_type_expression`, and `block_expression` do not exist.
@@ -39,7 +40,6 @@ examples use 53.x and the web package supports `^33.4.0 || ^36.0.3 || ^38.0.0 ||
 - `async`, `await`, and `usingnamespace` are ordinary identifiers. Removed `usingnamespace` declarations produce syntax
   errors. Assembly clobbers use an expression, including an anonymous struct
   initializer, as in Zig 0.16.
-- `u0` is a builtin type. `i0`, which Zig 0.17 removed, is an identifier.
 - The array multiplication operator `**` and the `errdefer` capture (`errdefer |err|`) were removed in Zig 0.17. As in
   Zig 0.17, `**T` is a pointer to a pointer and `a**b` is `a * *b`, a product with a pointer type. The `errdefer`
   capture is a syntax error.
@@ -53,8 +53,8 @@ examples use 53.x and the web package supports `^33.4.0 || ^36.0.3 || ^38.0.0 ||
 - Quoted identifiers such as `@"hello world"` are `identifier` nodes without children.
 - Types are not grouped under `type_expression` or `primary_type_expression` supertypes; `expression` lists them
   directly. A conditional type is an `if_expression`.
-- `builtin_type` and `boolean` nodes have no children. Number literals accept any letters, digits, and
-  underscores after the first digit, without checking them against the base, so `0b12` is one `integer`.
+- Integer and floating-point literals are `number` nodes. They accept any letters, digits, and underscores after the first
+  digit, without checking them against the base, so `0b12` is one `number`.
 - The arguments of a call are in an `arguments` node, as those of a builtin call are.
 - The operands of an assembly expression are `asm_operand` nodes in `asm_output` and `asm_input`.
 - `catch` groups to the left like `orelse`, so `a catch b catch c` and `a catch b orelse c` nest the leftmost

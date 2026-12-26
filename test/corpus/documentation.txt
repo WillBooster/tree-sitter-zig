@@ -24,4 +24,4 @@ const Record = struct {
       (doc_comment)
       (container_field
         (identifier)
-        (builtin_type)))))
+        (identifier)))))

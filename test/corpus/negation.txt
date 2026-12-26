@@ -16,7 +16,7 @@ const Explicit = error{Failed}!void;
   (variable_declaration
     (identifier)
     (unary_expression
-      (boolean)))
+      (identifier)))
   (variable_declaration
     (identifier)
     (unary_expression
@@ -39,25 +39,25 @@ const Explicit = error{Failed}!void;
     (identifier)
     (parameters)
     (error_union_type
-      (builtin_type))
+      (identifier))
     (block
       (expression_statement
         (return_expression
           (unary_expression
-            (boolean))))))
+            (identifier))))))
   (variable_declaration
     (identifier)
     (pointer_type
       (function_signature
         (parameters)
         (error_union_type
-          (builtin_type)))))
+          (identifier)))))
   (variable_declaration
     (identifier)
     (error_union_type
       (error_set_declaration
         (identifier))
-      (builtin_type))))
+      (identifier))))
 
 ================================================================================
 Inferred error union payload suffixes
@@ -81,7 +81,7 @@ const Callback = *const fn () !List(T);
     (block
       (variable_declaration
         (identifier)
-        (integer))))
+        (number))))
   (function_declaration
     (identifier)
     (parameters)
@@ -91,7 +91,8 @@ const Callback = *const fn () !List(T);
         (identifier)))
     (block
       (expression_statement
-        (return_expression))))
+        (return_expression
+          (identifier)))))
   (variable_declaration
     (identifier)
     (pointer_type
@@ -117,10 +118,10 @@ fn read(comptime wide: bool) !if (wide) u64 else u32 {}
     (parameters
       (parameter
         (identifier)
-        (builtin_type)))
+        (identifier)))
     (error_union_type
       (if_expression
         (identifier)
-        (builtin_type)
-        (builtin_type)))
+        (identifier)
+        (identifier)))
     (block)))
