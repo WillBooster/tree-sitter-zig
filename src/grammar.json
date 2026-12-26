@@ -820,8 +820,21 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "_container_layout"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "extern"
+                },
+                {
+                  "type": "STRING",
+                  "value": "packed"
+                },
+                {
+                  "type": "STRING",
+                  "value": "bitpack"
+                }
+              ]
             },
             {
               "type": "BLANK"
@@ -845,8 +858,21 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "_container_layout"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "extern"
+                },
+                {
+                  "type": "STRING",
+                  "value": "packed"
+                },
+                {
+                  "type": "STRING",
+                  "value": "bitpack"
+                }
+              ]
             },
             {
               "type": "BLANK"
@@ -870,8 +896,21 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "_container_layout"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "extern"
+                },
+                {
+                  "type": "STRING",
+                  "value": "packed"
+                },
+                {
+                  "type": "STRING",
+                  "value": "bitpack"
+                }
+              ]
             },
             {
               "type": "BLANK"
@@ -895,8 +934,21 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "_container_layout"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "extern"
+                },
+                {
+                  "type": "STRING",
+                  "value": "packed"
+                },
+                {
+                  "type": "STRING",
+                  "value": "bitpack"
+                }
+              ]
             },
             {
               "type": "BLANK"
@@ -969,23 +1021,6 @@
         {
           "type": "SYMBOL",
           "name": "_container_body"
-        }
-      ]
-    },
-    "_container_layout": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "STRING",
-          "value": "extern"
-        },
-        {
-          "type": "STRING",
-          "value": "packed"
-        },
-        {
-          "type": "STRING",
-          "value": "bitpack"
         }
       ]
     },
