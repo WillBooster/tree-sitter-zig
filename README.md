@@ -13,9 +13,9 @@ Zig grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter), forke
 to its authors and contributors. This is not an official release of that project.
 
 This fork builds on the grammar of upstream's version 1.1.2 and generates the parser with the
-[WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries ABI `0x57420015`,
-which upstream's tree-sitter runtimes reject. Tests use the WillBooster/tree-sitter runtime 53.0.2. The Rust
-examples use 53.x and the web package supports `^33.4.0 || ^36.0.3 || ^38.0.0 || ^52.0.2 || >=53.0.2`. It parses as the parser in upstream's
+[WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries ABI `0x57420016`,
+which upstream's tree-sitter runtimes reject. Tests use the WillBooster/tree-sitter runtime 59.0.0. The Rust
+examples use 59.x and the web package supports `>=56.0.0`. It parses as the parser in upstream's
 1.1.2 packages does, with these exceptions:
 
 - A range is a syntax error outside slice brackets, `for` operands, and `switch` cases. In these positions, `..` and
@@ -83,7 +83,7 @@ recovery produces may change; such changes are released as new major versions.
 ## Usage
 
 The npm package ships `tree-sitter-zig.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) in the range `^33.4.0 || ^36.0.3 || ^38.0.0 || ^52.0.2 || >=53.0.2`, which runs in Node.js, Bun, browsers, and Cloudflare Workers.
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) in the range `>=56.0.0`, which runs in Node.js, Bun, browsers, and Cloudflare Workers.
 In Node.js and Bun, load the grammar from its path:
 
 ```js
@@ -131,7 +131,7 @@ In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-
 fuzzed with:
 
 ```sh
-cargo add willbooster-tree-sitter@53.0.2 --rename tree-sitter
+cargo add willbooster-tree-sitter@59.0.0 --rename tree-sitter
 cargo add willbooster-tree-sitter-zig --rename tree-sitter-zig
 ```
 

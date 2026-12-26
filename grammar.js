@@ -165,21 +165,19 @@ module.exports = grammar({
       '}',
     ),
 
-    struct_declaration: $ => seq(optional($._container_layout), 'struct', $._container_tail),
+    struct_declaration: $ => seq(optionalLayout(), 'struct', $._container_tail),
 
-    opaque_declaration: $ => seq(optional($._container_layout), 'opaque', $._container_tail),
+    opaque_declaration: $ => seq(optionalLayout(), 'opaque', $._container_tail),
 
-    enum_declaration: $ => seq(optional($._container_layout), 'enum', $._container_tail),
+    enum_declaration: $ => seq(optionalLayout(), 'enum', $._container_tail),
 
     union_declaration: $ => seq(
-      optional($._container_layout),
+      optionalLayout(),
       'union',
       choice($._container_tail, seq('(', 'enum', optional($._parenthesized), ')', $._container_body)),
     ),
 
     _container_tail: $ => seq(optional($._parenthesized), $._container_body),
-
-    _container_layout: _ => choice('extern', 'packed', 'bitpack'),
 
     _container_body: $ => seq('{', optional($._container_members), '}'),
 
@@ -684,6 +682,10 @@ module.exports = grammar({
     comment: _ => /\/\/([^!\/\r\n][^\r\n]*|\/\/[^\r\n]*)?/,
   },
 });
+
+function optionalLayout() {
+  return optional(choice('extern', 'packed', 'bitpack'));
+}
 
 function optionalCommaSep(rule) {
   return optional(optionalCommaSep1(rule));
