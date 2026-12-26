@@ -11,17 +11,17 @@ const U = bitpack union(u8) { a: u8, b: i8 };
   (variable_declaration
     (identifier)
     (struct_declaration
-      (builtin_type)
+      (identifier)
       (container_field
         (identifier)
-        (builtin_type))))
+        (identifier))))
   (variable_declaration
     (identifier)
     (union_declaration
-      (builtin_type)
+      (identifier)
       (container_field
         (identifier)
-        (builtin_type))
+        (identifier))
       (container_field
         (identifier)
-        (builtin_type)))))
+        (identifier)))))

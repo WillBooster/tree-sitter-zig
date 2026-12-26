@@ -16,15 +16,15 @@ fn f(n: usize, x: usize) void {
     parameters: (parameters
       (parameter
         name: (identifier)
-        type: (builtin_type))
+        type: (identifier))
       (parameter
         name: (identifier)
-        type: (builtin_type)))
-    type: (builtin_type)
+        type: (identifier)))
+    type: (identifier)
     body: (block
       (for_statement
         (range_expression
-          left: (integer)
+          left: (number)
           right: (parenthesized_expression
             (identifier)))
         (payload
@@ -32,7 +32,7 @@ fn f(n: usize, x: usize) void {
         body: (block))
       (for_statement
         (range_expression
-          left: (integer)
+          left: (number)
           right: (unary_expression
             argument: (identifier)))
         (payload
@@ -40,7 +40,7 @@ fn f(n: usize, x: usize) void {
         body: (block))
       (for_statement
         (range_expression
-          left: (integer)
+          left: (number)
           right: (unary_expression
             argument: (identifier)))
         (payload

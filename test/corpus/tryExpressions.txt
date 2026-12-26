@@ -13,7 +13,7 @@ fn f() !i32 {
     name: (identifier)
     parameters: (parameters)
     type: (error_union_type
-      ok: (builtin_type))
+      ok: (identifier))
     body: (block
       (expression_statement
         (return_expression
@@ -28,4 +28,4 @@ fn f() !i32 {
                   (call_expression
                     function: (identifier)
                     (arguments))))
-              right: (integer))))))))
+              right: (number))))))))

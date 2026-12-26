@@ -21,27 +21,28 @@ export const version: [*:0]const u8 = "1.0";
           (string_content)))))
   (variable_declaration
     (identifier)
-    type: (builtin_type)
+    type: (identifier)
     (binary_expression
-      left: (integer)
-      right: (integer)))
+      left: (number)
+      right: (number)))
   (variable_declaration
     (identifier)
-    type: (builtin_type)
-    (integer))
+    type: (identifier)
+    (number))
   (variable_declaration
     (identifier)
     type: (array_type
-      (integer)
-      (builtin_type)))
+      (number)
+      (identifier))
+    (identifier))
   (variable_declaration
     (identifier)
-    type: (builtin_type))
+    type: (identifier))
   (variable_declaration
     (identifier)
     type: (pointer_type
-      (integer)
-      (builtin_type))
+      (number)
+      (identifier))
     (string
       (string_content))))
 
@@ -77,11 +78,11 @@ extern "c" fn write(fd: c_int, buf: [*]const u8, len: usize) isize;
     parameters: (parameters
       (parameter
         name: (identifier)
-        type: (builtin_type))
+        type: (identifier))
       (parameter
         name: (identifier)
-        type: (builtin_type)))
-    type: (builtin_type)
+        type: (identifier)))
+    type: (identifier)
     body: (block
       (expression_statement
         (return_expression
@@ -92,15 +93,15 @@ extern "c" fn write(fd: c_int, buf: [*]const u8, len: usize) isize;
     name: (identifier)
     parameters: (parameters)
     type: (error_union_type
-      ok: (builtin_type))
+      ok: (identifier))
     body: (block
       (variable_declaration
         (identifier)
         (call_expression
           function: (identifier)
           (arguments
-            (integer)
-            (integer))))
+            (number)
+            (number))))
       (expression_statement
         (assignment_expression
           left: (identifier)
@@ -110,17 +111,17 @@ extern "c" fn write(fd: c_int, buf: [*]const u8, len: usize) isize;
     parameters: (parameters
       (parameter
         name: (identifier)
-        type: (builtin_type))
+        type: (identifier))
       (parameter
         name: (identifier)
         type: (pointer_type
           (pointer_type
-            (integer)
-            (builtin_type)))))
+            (number)
+            (identifier)))))
     (calling_convention
       (field_expression
         member: (identifier)))
-    type: (builtin_type)
+    type: (identifier)
     body: (block
       (expression_statement
         (assignment_expression
@@ -134,7 +135,7 @@ extern "c" fn write(fd: c_int, buf: [*]const u8, len: usize) isize;
     parameters: (parameters
       (parameter
         name: (identifier)
-        type: (builtin_type))
+        type: (identifier))
       (parameter
         name: (identifier)
         type: (identifier)))
@@ -150,15 +151,15 @@ extern "c" fn write(fd: c_int, buf: [*]const u8, len: usize) isize;
     parameters: (parameters
       (parameter
         name: (identifier)
-        type: (builtin_type))
+        type: (identifier))
       (parameter
         name: (identifier)
         type: (pointer_type
-          (builtin_type)))
+          (identifier)))
       (parameter
         name: (identifier)
-        type: (builtin_type)))
-    type: (builtin_type)))
+        type: (identifier)))
+    type: (identifier)))
 
 ================================================================================
 Tests and comptime blocks
@@ -198,11 +199,11 @@ comptime {
               (builtin_function
                 (builtin_identifier)
                 (arguments
-                  (builtin_type)
-                  (integer)))
+                  (identifier)
+                  (number)))
               (binary_expression
-                left: (integer)
-                right: (integer))))))))
+                left: (number)
+                right: (number))))))))
   (test_declaration
     (identifier)
     (block
@@ -210,15 +211,15 @@ comptime {
         (block
           (variable_declaration
             (identifier)
-            type: (builtin_type)
-            (integer))
+            type: (identifier)
+            (number))
           (while_statement
             condition: (binary_expression
               left: (identifier)
-              right: (integer))
+              right: (number))
             (assignment_expression
               left: (identifier)
-              right: (integer))
+              right: (number))
             body: (block))))))
   (comptime_declaration
     (block
@@ -228,7 +229,7 @@ comptime {
           right: (builtin_function
             (builtin_identifier)
             (arguments
-              (builtin_type))))))))
+              (identifier))))))))
 
 ================================================================================
 Variable declarations and doc comments
@@ -257,7 +258,7 @@ const x = 1; // trailing
   (comment)
   (variable_declaration
     (identifier)
-    (integer))
+    (number))
   (comment))
 
 ==================
@@ -282,8 +283,8 @@ const E = union {};
   (variable_declaration
     (identifier)
     (if_expression
-      (boolean)
-      (builtin_type)
+      (identifier)
+      (identifier)
       (struct_declaration)))
   (variable_declaration
     (identifier)
@@ -307,13 +308,13 @@ const Tags = enum { usingnamespace, async, await };
     (struct_declaration
       (container_field
         name: (identifier)
-        type: (builtin_type))
+        type: (identifier))
       (container_field
         name: (identifier)
-        type: (builtin_type))
+        type: (identifier))
       (container_field
         name: (identifier)
-        type: (builtin_type))))
+        type: (identifier))))
   (variable_declaration
     (identifier)
     (enum_declaration

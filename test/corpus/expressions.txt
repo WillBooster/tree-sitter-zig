@@ -22,22 +22,22 @@ const n = .enum_literal;
 (source_file
   (variable_declaration
     (identifier)
-    (integer))
+    (number))
   (variable_declaration
     (identifier)
-    (integer))
+    (number))
   (variable_declaration
     (identifier)
-    (integer))
+    (number))
   (variable_declaration
     (identifier)
-    (integer))
+    (number))
   (variable_declaration
     (identifier)
-    (float))
+    (number))
   (variable_declaration
     (identifier)
-    (float))
+    (number))
   (variable_declaration
     (identifier)
     (character
@@ -60,10 +60,12 @@ const n = .enum_literal;
       (escape_sequence)))
   (variable_declaration
     (identifier)
-    (boolean))
-  (variable_declaration
     (identifier))
   (variable_declaration
+    (identifier)
+    (identifier))
+  (variable_declaration
+    (identifier)
     (identifier))
   (variable_declaration
     (identifier)
@@ -135,15 +137,15 @@ const k = a catch b orelse c;
     (identifier)
     (binary_expression
       left: (binary_expression
-        left: (integer)
+        left: (number)
         right: (binary_expression
-          left: (integer)
-          right: (integer)))
+          left: (number)
+          right: (number)))
       right: (binary_expression
         left: (binary_expression
-          left: (integer)
-          right: (integer))
-        right: (integer))))
+          left: (number)
+          right: (number))
+        right: (number))))
   (variable_declaration
     (identifier)
     (binary_expression
@@ -180,7 +182,7 @@ const k = a catch b orelse c;
       left: (identifier)
       right: (binary_expression
         left: (identifier)
-        right: (integer))))
+        right: (number))))
   (variable_declaration
     (identifier)
     (binary_expression
@@ -189,12 +191,12 @@ const k = a catch b orelse c;
           left: (binary_expression
             left: (binary_expression
               left: (identifier)
-              right: (integer))
-            right: (integer))
-          right: (integer))
-        right: (integer))
+              right: (number))
+            right: (number))
+          right: (number))
+        right: (number))
       right: (unary_expression
-        argument: (integer))))
+        argument: (number))))
   (variable_declaration
     (identifier)
     (binary_expression
@@ -258,7 +260,7 @@ const h = obj.method().field[2].*;
     (call_expression
       function: (identifier)
       (arguments
-        (integer)
+        (number)
         (string
           (string_content))
         (field_expression
@@ -272,34 +274,34 @@ const h = obj.method().field[2].*;
           member: (identifier))
         member: (identifier))
       (arguments
-        (builtin_type)
+        (identifier)
         (identifier)
         (identifier))))
   (variable_declaration
     (identifier)
     (index_expression
       object: (identifier)
-      index: (integer)))
+      index: (number)))
   (variable_declaration
     (identifier)
     (index_expression
       object: (identifier)
       index: (range_expression
-        left: (integer))))
+        left: (number))))
   (variable_declaration
     (identifier)
     (index_expression
       object: (identifier)
       index: (range_expression
-        left: (integer)
+        left: (number)
         right: (identifier))
-      sentinel: (integer)))
+      sentinel: (number)))
   (variable_declaration
     (identifier)
     (builtin_function
       (builtin_identifier)
       (arguments
-        (builtin_type)
+        (identifier)
         (builtin_function
           (builtin_identifier)
           (arguments
@@ -328,7 +330,7 @@ const h = obj.method().field[2].*;
               member: (identifier))
             (arguments))
           member: (identifier))
-        index: (integer)))))
+        index: (number)))))
 
 ================================================================================
 Initializers
@@ -351,10 +353,10 @@ const u = error.OutOfMemory;
       (initializer_list
         (field_initializer
           name: (identifier)
-          value: (integer))
+          value: (number))
         (field_initializer
           name: (identifier)
-          value: (integer)))))
+          value: (number)))))
   (variable_declaration
     (identifier)
     type: (identifier)
@@ -362,17 +364,17 @@ const u = error.OutOfMemory;
       (initializer_list
         (field_initializer
           name: (identifier)
-          value: (integer)))))
+          value: (number)))))
   (variable_declaration
     (identifier)
     (struct_initializer
       (array_type
         (identifier)
-        (builtin_type))
+        (identifier))
       (initializer_list
-        (integer)
-        (integer)
-        (integer))))
+        (number)
+        (number)
+        (number))))
   (variable_declaration
     (identifier)
     (anonymous_struct_initializer
@@ -381,19 +383,19 @@ const u = error.OutOfMemory;
     (identifier)
     (struct_initializer
       (array_type
-        (integer)
+        (number)
         (array_type
-          (integer)
-          (builtin_type)))
+          (number)
+          (identifier)))
       (initializer_list
         (anonymous_struct_initializer
           (initializer_list
-            (integer)
-            (integer)))
+            (number)
+            (number)))
         (anonymous_struct_initializer
           (initializer_list
-            (integer)
-            (integer))))))
+            (number)
+            (number))))))
   (variable_declaration
     (identifier)
     (error_type
@@ -421,7 +423,7 @@ fn n() void {
       (call_expression
         function: (identifier)
         (arguments
-          (integer)))))
+          (number)))))
   (variable_declaration
     (identifier)
     (builtin_function
@@ -431,7 +433,7 @@ fn n() void {
   (function_declaration
     name: (identifier)
     parameters: (parameters)
-    type: (builtin_type)
+    type: (identifier)
     body: (block
       (variable_declaration
         (identifier)
@@ -470,11 +472,11 @@ fn syscall1(number: usize, arg1: usize) usize {
     parameters: (parameters
       (parameter
         name: (identifier)
-        type: (builtin_type))
+        type: (identifier))
       (parameter
         name: (identifier)
-        type: (builtin_type)))
-    type: (builtin_type)
+        type: (identifier)))
+    type: (identifier)
     body: (block
       (expression_statement
         (return_expression
@@ -486,7 +488,7 @@ fn syscall1(number: usize, arg1: usize) usize {
                 (identifier)
                 (string
                   (string_content))
-                (builtin_type))
+                (identifier))
               (asm_input
                 (asm_operand
                   (identifier)

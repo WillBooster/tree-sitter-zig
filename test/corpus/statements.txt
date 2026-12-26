@@ -23,13 +23,13 @@ fn f(opt: ?u32, res: anyerror!u32) u32 {
       (parameter
         name: (identifier)
         type: (nullable_type
-          (builtin_type)))
+          (identifier)))
       (parameter
         name: (identifier)
         type: (error_union_type
-          error: (builtin_type)
-          ok: (builtin_type))))
-    type: (builtin_type)
+          error: (identifier)
+          ok: (identifier))))
+    type: (identifier)
     body: (block
       (if_statement
         condition: (identifier)
@@ -60,9 +60,10 @@ fn f(opt: ?u32, res: anyerror!u32) u32 {
         (identifier)
         (if_expression
           condition: (binary_expression
-            left: (identifier))
-          (integer)
-          (integer)))
+            left: (identifier)
+            right: (identifier))
+          (number)
+          (number)))
       (expression_statement
         (return_expression
           (identifier))))))
@@ -102,17 +103,17 @@ fn g(items: []const u8) usize {
       (parameter
         name: (identifier)
         type: (slice_type
-          (builtin_type))))
-    type: (builtin_type)
+          (identifier))))
+    type: (identifier)
     body: (block
       (variable_declaration
         (identifier)
-        type: (builtin_type)
-        (integer))
+        type: (identifier)
+        (number))
       (for_statement
         (identifier)
         (range_expression
-          left: (integer))
+          left: (number))
         (payload
           (identifier)
           (identifier))
@@ -120,7 +121,7 @@ fn g(items: []const u8) usize {
           (if_statement
             condition: (binary_expression
               left: (identifier)
-              right: (integer))
+              right: (number))
             body: (continue_expression))
           (expression_statement
             (assignment_expression
@@ -129,42 +130,43 @@ fn g(items: []const u8) usize {
       (while_statement
         (block_label
           (identifier))
-        condition: (boolean)
+        condition: (identifier)
         body: (block
           (for_statement
             (block_label
               (identifier))
             (range_expression
-              left: (integer)
-              right: (integer))
+              left: (number)
+              right: (number))
             (payload
               (identifier))
             body: (block
               (if_statement
                 condition: (binary_expression
                   left: (identifier)
-                  right: (integer))
+                  right: (number))
                 body: (break_expression
                   (break_label
                     (identifier))))
               (if_statement
                 condition: (binary_expression
                   left: (identifier)
-                  right: (integer))
+                  right: (number))
                 body: (continue_expression
                   (break_label
                     (identifier))))))))
       (variable_declaration
         (identifier)
         type: (nullable_type
-          (builtin_type))
-        (integer))
+          (identifier))
+        (number))
       (while_statement
         condition: (identifier)
         (payload
           (identifier))
         (assignment_expression
-          left: (identifier))
+          left: (identifier)
+          right: (identifier))
         body: (block
           (expression_statement
             (assignment_expression
@@ -175,12 +177,12 @@ fn g(items: []const u8) usize {
             (expression_statement
               (assignment_expression
                 left: (identifier)
-                right: (integer))))))
+                right: (number))))))
       (for_statement
         (anonymous_struct_initializer
           (initializer_list
-            (integer)
-            (integer)))
+            (number)
+            (number)))
         (payload
           (identifier))
         body: (assignment_expression
@@ -218,27 +220,27 @@ fn h(x: u8, v: Value) u8 {
     parameters: (parameters
       (parameter
         name: (identifier)
-        type: (builtin_type))
+        type: (identifier))
       (parameter
         name: (identifier)
         type: (identifier)))
-    type: (builtin_type)
+    type: (identifier)
     body: (block
       (variable_declaration
         (identifier)
         (switch_expression
           (identifier)
           (switch_case
-            (integer)
-            (integer))
+            (number)
+            (number))
           (switch_case
-            (integer)
-            (integer)
-            (integer))
+            (number)
+            (number)
+            (number))
           (switch_case
             (range_expression
-              left: (integer)
-              right: (integer))
+              left: (number)
+              right: (number))
             (payload
               (identifier))
             (identifier))
@@ -250,7 +252,7 @@ fn h(x: u8, v: Value) u8 {
                 (break_expression
                   (break_label
                     (identifier))
-                  (integer)))))))
+                  (number)))))))
       (switch_expression
         (identifier)
         (switch_case
@@ -261,7 +263,7 @@ fn h(x: u8, v: Value) u8 {
           (assignment_expression
             left: (dereference_expression
               (identifier))
-            right: (integer)))
+            right: (number)))
         (switch_case
           (field_expression
             member: (identifier))
@@ -302,7 +304,7 @@ fn k(allocator: Allocator) !void {
         name: (identifier)
         type: (identifier)))
     type: (error_union_type
-      ok: (builtin_type))
+      ok: (identifier))
     body: (block
       (variable_declaration
         (identifier)
@@ -312,8 +314,8 @@ fn k(allocator: Allocator) !void {
               object: (identifier)
               member: (identifier))
             (arguments
-              (builtin_type)
-              (integer)))))
+              (identifier)
+              (number)))))
       (defer_statement
         (expression_statement
           (call_expression
@@ -342,7 +344,7 @@ fn k(allocator: Allocator) !void {
             (switch_case
               (error_type
                 (identifier))
-              (integer))
+              (number))
             (switch_case
               (return_expression
                 (identifier))))))
@@ -391,28 +393,28 @@ fn m() void {
   (function_declaration
     name: (identifier)
     parameters: (parameters)
-    type: (builtin_type)
+    type: (identifier)
     body: (block
       (variable_declaration
         (identifier)
-        type: (builtin_type)
-        (integer))
+        type: (identifier)
+        (number))
       (expression_statement
         (assignment_expression
           left: (identifier)
-          right: (integer)))
+          right: (number)))
       (expression_statement
         (assignment_expression
           left: (identifier)
-          right: (integer)))
+          right: (number)))
       (expression_statement
         (assignment_expression
           left: (identifier)
-          right: (integer)))
+          right: (number)))
       (expression_statement
         (assignment_expression
           left: (identifier)
-          right: (integer)))
+          right: (number)))
       (variable_declaration
         (identifier)
         (identifier)
@@ -448,7 +450,7 @@ fn f() void {
   (function_declaration
     (identifier)
     (parameters)
-    (builtin_type)
+    (identifier)
     (block
       (block
         (block_label
@@ -466,4 +468,4 @@ fn f() void {
             (break_expression
               (break_label
                 (identifier))
-              (boolean))))))))
+              (identifier))))))))
