@@ -1,11 +1,6 @@
 #include "tree_sitter/parser.h"
 
-#include <string.h>
-
 enum TokenType {
-    LINE_CONTENT,
-    EMPTY_LINE_CONTENT,
-    ERROR_SENTINEL,
     LABEL_COLON,
 };
 
@@ -29,15 +24,6 @@ static inline bool at_line_end(const TSLexer *lexer) {
     return lexer->lookahead == '\n' || lexer->lookahead == '\r' || (lexer->lookahead == 0 && lexer->eof(lexer));
 }
 
-static bool scan_line_content(TSLexer *lexer) {
-    lexer->result_symbol = EMPTY_LINE_CONTENT;
-    while (!at_line_end(lexer)) {
-        lexer->advance(lexer, false);
-        lexer->result_symbol = LINE_CONTENT;
-    }
-    return true;
-}
-
 static void skip_spaces(TSLexer *lexer, bool skip) {
     while (lexer->lookahead == ' ' || (lexer->lookahead >= '\t' && lexer->lookahead <= '\r')) {
         lexer->advance(lexer, skip);
@@ -48,36 +34,38 @@ static inline bool is_word_character(int32_t c) {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
 }
 
-// Whether the text after a colon starts a construct that a label can precede.
-static bool scan_label_target(TSLexer *lexer) {
-    skip_spaces(lexer, false);
-    while (lexer->lookahead == '/') {
-        while (!at_line_end(lexer)) lexer->advance(lexer, false);
-        skip_spaces(lexer, false);
-    }
-    if (lexer->lookahead == '{') return true;
-    char word[7] = {0};
-    for (unsigned length = 0; is_word_character(lexer->lookahead); length++) {
-        if (length == sizeof word - 1) return false;
-        word[length] = (char)lexer->lookahead;
-        lexer->advance(lexer, false);
-    }
-    return !strcmp(word, "for") || !strcmp(word, "while") || !strcmp(word, "switch") || !strcmp(word, "inline");
-}
+static bool starts_label_target(TSLexer *lexer);
 
 // `[a:0]T` and `[a: {}]` differ only after the colon, so a label's colon is a token of its own.
-static bool scan_label_colon(TSLexer *lexer) {
+bool tree_sitter_zig_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
+    (void)payload;
+    if (!valid_symbols[LABEL_COLON]) return false;
     skip_spaces(lexer, true);
     if (lexer->lookahead != ':') return false;
     lexer->advance(lexer, false);
     lexer->mark_end(lexer);
     lexer->result_symbol = LABEL_COLON;
-    return scan_label_target(lexer);
+    skip_spaces(lexer, false);
+    while (lexer->lookahead == '/') {
+        while (!at_line_end(lexer)) lexer->advance(lexer, false);
+        skip_spaces(lexer, false);
+    }
+    return starts_label_target(lexer);
 }
 
-bool tree_sitter_zig_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
-    (void)payload;
-    if (valid_symbols[ERROR_SENTINEL]) return false;
-    if (valid_symbols[LABEL_COLON]) return scan_label_colon(lexer);
-    return valid_symbols[LINE_CONTENT] && scan_line_content(lexer);
+static bool starts_label_target(TSLexer *lexer) {
+    const char *word;
+    switch (lexer->lookahead) {
+        case '{': return true;
+        case 'f': word = "for"; break;
+        case 'i': word = "inline"; break;
+        case 's': word = "switch"; break;
+        case 'w': word = "while"; break;
+        default: return false;
+    }
+    while (*word) {
+        if (lexer->lookahead != *word++) return false;
+        lexer->advance(lexer, false);
+    }
+    return !is_word_character(lexer->lookahead);
 }

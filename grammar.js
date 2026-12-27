@@ -10,7 +10,7 @@
 module.exports = grammar({
   name: 'zig',
 
-  externals: $ => [$._line_content, $._empty_line_content, $._error_sentinel, $._label_colon],
+  externals: $ => [$._label_colon],
 
   extras: $ => [
     $.comment,
@@ -644,10 +644,9 @@ module.exports = grammar({
       '"',
     ),
 
-    multiline_string: $ => prec.right(repeat1(seq(
-      '\\\\',
-      choice(alias($._line_content, $.string_content), $._empty_line_content),
-    ))),
+    multiline_string: $ => prec.right(repeat1($.multiline_string_line)),
+
+    multiline_string_line: _ => /\\\\[^\r\n]*/,
 
     escape_sequence: _ => token(prec(1, seq(
       '\\',

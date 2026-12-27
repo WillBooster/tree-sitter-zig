@@ -1556,10 +1556,10 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": false,
+      "required": true,
       "types": [
         {
-          "type": "string_content",
+          "type": "multiline_string_line",
           "named": true
         }
       ]
@@ -2494,10 +2494,6 @@
     "named": false
   },
   {
-    "type": "\\\\",
-    "named": false
-  },
-  {
     "type": "]",
     "named": false
   },
@@ -2647,6 +2643,10 @@
   {
     "type": "linksection",
     "named": false
+  },
+  {
+    "type": "multiline_string_line",
+    "named": true
   },
   {
     "type": "noalias",

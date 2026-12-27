@@ -30,8 +30,8 @@ examples use 59.x and the web package supports `>=56.0.0`. It parses as the pars
   `labeled_type_expression`, and `block_expression` do not exist.
 - A NUL character inside a token such as a string or a comment is part of that token, where upstream's lexer reports
   an error.
-- Multiline strings expose each `\\` line delimiter and nonempty `string_content` children. Line endings are outside
-  the content nodes.
+- Each `multiline_string_line` includes its `\\` marker and the text up to the line ending. An empty line contains
+  only the marker. Comments between lines remain separate nodes.
 - `///` and `//!` produce `doc_comment` and `container_doc_comment` nodes without children, which end before the line
   ending. Ordinary comments, including `////`, remain `comment` nodes. Code that handles every comment kind must match
   all three node types.
