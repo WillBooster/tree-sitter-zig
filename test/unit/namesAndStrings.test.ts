@@ -35,29 +35,30 @@ pub fn inspect(arg: api.one, nested: api.inner.two, plain: direct) void {
   }
 });
 
-test('parses each multiline string line as content', () => {
+test('keeps each multiline string marker and its content together', () => {
   const source = readFileSync(new URL('../fixtures/multilineStrings.zig', import.meta.url), 'utf8');
   const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
     const literal = tree.rootNode.descendantsOfType('multiline_string')[0]!;
     expect(literal.namedChildren.map((node) => node.text)).toEqual([
-      '  two leading spaces',
-      '// literal comment marker',
-      String.raw`あ😀 literal \n and \\ text`,
+      String.raw`\\  two leading spaces`,
+      String.raw`\\// literal comment marker`,
+      String.raw`\\`,
+      String.raw`\\あ😀 literal \n and \\ text`,
     ]);
   } finally {
     tree.delete();
   }
 });
 
-test.each(['\n', '\r\n'])('keeps empty multiline bodies and %j line endings outside content nodes', (newline) => {
+test.each(['\n', '\r\n'])('retains empty multiline markers and excludes %j line endings', (newline) => {
   const source = ['const text =', String.raw`    \\`, String.raw`    \\tail`, ';'].join(newline);
   const tree = parser.parse(source)!;
   try {
     expect(tree.rootNode.hasError).toBe(false);
     const literal = tree.rootNode.descendantsOfType('multiline_string')[0]!;
-    expect(literal.namedChildren.map((node) => node.text)).toEqual(['tail']);
+    expect(literal.namedChildren.map((node) => node.text)).toEqual([String.raw`\\`, String.raw`\\tail`]);
   } finally {
     tree.delete();
   }

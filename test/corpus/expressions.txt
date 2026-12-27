@@ -109,10 +109,11 @@ const text =
   (variable_declaration
     (identifier)
     (multiline_string
-      (string_content)
+      (multiline_string_line)
+      (multiline_string_line)
       (comment)
-      (string_content)
-      (string_content))))
+      (multiline_string_line)
+      (multiline_string_line))))
 
 ================================================================================
 Operators
