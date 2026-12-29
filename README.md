@@ -13,9 +13,9 @@ Zig grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter), forke
 to its authors and contributors. This is not an official release of that project.
 
 This fork builds on the grammar of upstream's version 1.1.2 and generates the parser with the
-[WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries ABI `0x57420017`,
-which upstream's tree-sitter runtimes reject. Tests use the WillBooster/tree-sitter runtime 62.0.0. The Rust
-examples use 62.x and the web package supports `>=60.0.3`. It parses as the parser in upstream's
+[WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter) generator. The parser carries ABI `0x57420018`,
+which upstream's tree-sitter runtimes reject. Tests use the WillBooster/tree-sitter runtime 62.0.7. Both Rust
+and web runtimes must be at least 62.0.3. It parses as the parser in upstream's
 1.1.2 packages does, with these exceptions:
 
 - A range is a syntax error outside slice brackets, `for` operands, and `switch` cases. In these positions, `..` and
@@ -69,6 +69,9 @@ examples use 62.x and the web package supports `>=60.0.3`. It parses as the pars
   `const` or `var` is a `variable_declaration`; one that starts with an expression is an `assignment_expression`, in
   which each declared variable is a `variable_declaration` in the `left` field.
   Struct field initializers produce `field_initializer` nodes with `name` and `value` fields.
+- Read the text of the `operator` field for the exact spelling. Compound assignments, comparisons, shifts, and some
+  arithmetic operators share anonymous node types within each group. For example, `+=` and `*=` both have type
+  `compound_assignment_operator`.
 
 ## Support Scope
 
@@ -83,7 +86,7 @@ recovery produces may change; such changes are released as new major versions.
 ## Usage
 
 The npm package ships `tree-sitter-zig.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) in the range `>=60.0.3`, which runs in Node.js, Bun, browsers, and Cloudflare Workers.
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) in the range `>=62.0.3`, which runs in Node.js, Bun, browsers, and Cloudflare Workers.
 In Node.js and Bun, load the grammar from its path:
 
 ```js
@@ -131,7 +134,7 @@ In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-
 fuzzed with:
 
 ```sh
-cargo add willbooster-tree-sitter@62.0.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@62.0.7 --rename tree-sitter
 cargo add willbooster-tree-sitter-zig --rename tree-sitter-zig
 ```
 
