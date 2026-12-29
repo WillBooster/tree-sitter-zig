@@ -408,9 +408,11 @@ module.exports = grammar({
 
     _assignment_operator: _ => choice(
       '=',
-      '*=', '*%=', '*|=', '/=', '%=',
-      '+=', '+%=', '+|=', '-=', '-%=', '-|=',
-      '<<=', '<<|=', '>>=', '&=', '^=', '|=',
+      alias(token(choice(
+        '*=', '*%=', '*|=', '/=', '%=',
+        '+=', '+%=', '+|=', '-=', '-%=', '-|=',
+        '<<=', '<<|=', '>>=', '&=', '^=', '|=',
+      )), 'compound_assignment_operator'),
     ),
 
     unary_expression: $ => prec.left('unary', seq(
@@ -419,45 +421,21 @@ module.exports = grammar({
     )),
 
     binary_expression: $ => {
-      const table = [
-        ['or', 'or'],
-        ['and', 'and'],
-        ['==', 'equal'],
-        ['!=', 'equal'],
-        ['>', 'equal'],
-        ['>=', 'equal'],
-        ['<=', 'equal'],
-        ['<', 'equal'],
-        ['&', 'bitwise'],
-        ['^', 'bitwise'],
-        ['|', 'bitwise'],
-        ['orelse', 'bitwise'],
-        ['<<', 'shift'],
-        ['>>', 'shift'],
-        ['<<|', 'shift'],
-        ['+', 'add'],
-        ['-', 'add'],
-        ['++', 'add'],
-        ['+%', 'add'],
-        ['-%', 'add'],
-        ['+|', 'add'],
-        ['-|', 'add'],
-        ['*', 'multiply'],
-        ['/', 'multiply'],
-        ['%', 'multiply'],
-        ['*%', 'multiply'],
-        ['*|', 'multiply'],
-        ['||', 'multiply'],
-      ];
+      const binary = (precedence, operator) => prec.left(precedence, seq(
+        field('left', $.expression),
+        field('operator', operator),
+        field('right', $.expression),
+      ));
 
-      return choice(...table.map(([operator, precedence]) => {
-        return prec.left(precedence, seq(
-          field('left', $.expression),
-          // @ts-ignore
-          field('operator', operator),
-          field('right', $.expression),
-        ));
-      }));
+      return choice(
+        binary('or', 'or'),
+        binary('and', 'and'),
+        binary('equal', alias(token(choice('==', '!=', '>', '>=', '<=', '<')), 'comparison_operator')),
+        binary('bitwise', choice('&', '^', '|', 'orelse')),
+        binary('shift', alias(token(choice('<<', '>>', '<<|')), 'shift_operator')),
+        binary('add', choice('-', '-%', alias(token(choice('+', '++', '+%', '+|', '-|')), 'additive_operator'))),
+        binary('multiply', choice('*', alias(token(choice('/', '%', '*%', '*|', '||')), 'multiplicative_operator'))),
+      );
     },
 
     comptime_expression: $ => prec.right(seq('comptime', $.expression)),
