@@ -5143,7 +5143,9 @@
     }
   ],
   "inline": [
-    "_type_operand"
+    "_type_operand",
+    "_block_expr_statement",
+    "_assignment_operator"
   ],
   "supertypes": [
     "statement",

@@ -19,7 +19,7 @@ module.exports = grammar({
     /\s/,
   ],
 
-  inline: $ => [$._type_operand],
+  inline: $ => [$._type_operand, $._block_expr_statement, $._assignment_operator],
 
   precedences: $ => [
     ['member', 'error_union', 'prefix_type', 'curly', 'unary', 'multiply', 'add', 'shift', 'bitwise', 'equal', 'and', 'or'],
