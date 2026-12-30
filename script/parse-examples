@@ -32,7 +32,8 @@ clone() {
     local attempt
     for attempt in 1 2 3 4; do
       # macOS's Bash 3.2 treats an empty array as unset under `set -u`.
-      if git -C "$dir" fetch -q --depth=1 ${filter[@]+"${filter[@]}"} origin "$commit"; then
+      if git -C "$dir" fetch -q --depth=1 ${filter[@]+"${filter[@]}"} origin "$commit" &&
+        git -C "$dir" checkout -q -f --detach "$commit"; then
         break
       fi
       if [[ $attempt == 4 ]]; then
@@ -40,7 +41,6 @@ clone() {
       fi
       sleep $((attempt * 15))
     done
-    git -C "$dir" checkout -q -f --detach "$commit"
   fi
   git -C "$dir" reset -q --hard
   git -C "$dir" clean -q -ffdx
@@ -51,7 +51,7 @@ cd "$(dirname "$0")/.."
 # than the sources, so this checkout's parser is compiled into a cache of its own.
 export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 
-clone zig https://github.com/ziglang/zig cf90dfd3098bef5b3c22d5ab026173b3c357f2dd
+clone zig https://github.com/ziglang/zig cf90dfd3098bef5b3c22d5ab026173b3c357f2dd '*.zig'
 clone tigerbeetle https://github.com/tigerbeetle/tigerbeetle 530105887eb4b4b9030f588ed543455db8f3fdb2
 
 # Cover the analyser and protocol handling of a language server and a desktop terminal's font and I/O code.
@@ -88,7 +88,14 @@ if [[ $candidate != "$archive" ]]; then
 fi
 rm -rf examples/zig-current
 mkdir -p examples/zig-current
-tar -xJf "$archive" --strip-components=1 -C examples/zig-current "zig-$zig_version/lib"
+# bsdtar matches nested paths without GNU flags. BusyBox tar cannot match them with a single glob.
+library="zig-$zig_version/lib"
+case $(tar --version 2>/dev/null) in
+  *'GNU tar'*) members=(--wildcards --wildcards-match-slash "$library/*.zig") ;;
+  *bsdtar*) members=("$library/*.zig") ;;
+  *) members=("$library") ;;
+esac
+tar -xJf "$archive" --strip-components=1 -C examples/zig-current "${members[@]}"
 
 files=$(mktemp)
 output=$(mktemp)
