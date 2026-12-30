@@ -51,7 +51,7 @@ cd "$(dirname "$0")/.."
 # than the sources, so this checkout's parser is compiled into a cache of its own.
 export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 
-clone zig https://github.com/ziglang/zig cf90dfd3098bef5b3c22d5ab026173b3c357f2dd
+clone zig https://github.com/ziglang/zig cf90dfd3098bef5b3c22d5ab026173b3c357f2dd '*.zig'
 clone tigerbeetle https://github.com/tigerbeetle/tigerbeetle 530105887eb4b4b9030f588ed543455db8f3fdb2
 
 # Cover the analyser and protocol handling of a language server and a desktop terminal's font and I/O code.
@@ -88,7 +88,13 @@ if [[ $candidate != "$archive" ]]; then
 fi
 rm -rf examples/zig-current
 mkdir -p examples/zig-current
-tar -xJf "$archive" --strip-components=1 -C examples/zig-current "zig-$zig_version/lib"
+# GNU tar needs both flags to match nested files. macOS bsdtar does this by default.
+patterns=()
+if [[ $(tar --version) == *'GNU tar'* ]]; then
+  patterns=(--wildcards --wildcards-match-slash)
+fi
+tar -xJf "$archive" --strip-components=1 -C examples/zig-current \
+  ${patterns[@]+"${patterns[@]}"} "zig-$zig_version/lib/*.zig"
 
 files=$(mktemp)
 output=$(mktemp)
