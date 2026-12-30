@@ -88,13 +88,14 @@ if [[ $candidate != "$archive" ]]; then
 fi
 rm -rf examples/zig-current
 mkdir -p examples/zig-current
-# macOS bsdtar matches nested files by default and does not accept GNU tar's wildcard flags.
-patterns=()
-if [[ $(tar --version) == *'GNU tar'* ]]; then
-  patterns=(--wildcards --wildcards-match-slash)
-fi
-tar -xJf "$archive" --strip-components=1 -C examples/zig-current \
-  ${patterns[@]+"${patterns[@]}"} "zig-$zig_version/lib/*.zig"
+# bsdtar matches nested paths without GNU flags. BusyBox tar cannot match them with a single glob.
+library="zig-$zig_version/lib"
+case $(tar --version 2>/dev/null) in
+  *'GNU tar'*) members=(--wildcards --wildcards-match-slash "$library/*.zig") ;;
+  *bsdtar*) members=("$library/*.zig") ;;
+  *) members=("$library") ;;
+esac
+tar -xJf "$archive" --strip-components=1 -C examples/zig-current "${members[@]}"
 
 files=$(mktemp)
 output=$(mktemp)
