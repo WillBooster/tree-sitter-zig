@@ -88,7 +88,7 @@ if [[ $candidate != "$archive" ]]; then
 fi
 rm -rf examples/zig-current
 mkdir -p examples/zig-current
-# GNU tar needs both flags to match nested files. macOS bsdtar does this by default.
+# macOS bsdtar matches nested files by default and does not accept GNU tar's wildcard flags.
 patterns=()
 if [[ $(tar --version) == *'GNU tar'* ]]; then
   patterns=(--wildcards --wildcards-match-slash)
