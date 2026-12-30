@@ -32,7 +32,8 @@ clone() {
     local attempt
     for attempt in 1 2 3 4; do
       # macOS's Bash 3.2 treats an empty array as unset under `set -u`.
-      if git -C "$dir" fetch -q --depth=1 ${filter[@]+"${filter[@]}"} origin "$commit"; then
+      if git -C "$dir" fetch -q --depth=1 ${filter[@]+"${filter[@]}"} origin "$commit" &&
+        git -C "$dir" checkout -q -f --detach "$commit"; then
         break
       fi
       if [[ $attempt == 4 ]]; then
@@ -40,7 +41,6 @@ clone() {
       fi
       sleep $((attempt * 15))
     done
-    git -C "$dir" checkout -q -f --detach "$commit"
   fi
   git -C "$dir" reset -q --hard
   git -C "$dir" clean -q -ffdx
