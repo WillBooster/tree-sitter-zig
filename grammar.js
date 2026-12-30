@@ -165,14 +165,14 @@ module.exports = grammar({
       '}',
     ),
 
-    struct_declaration: $ => seq(optionalLayout(), 'struct', $._container_tail),
+    struct_declaration: $ => seq(optionalLayout($), 'struct', $._container_tail),
 
-    opaque_declaration: $ => seq(optionalLayout(), 'opaque', $._container_tail),
+    opaque_declaration: $ => seq(optionalLayout($), 'opaque', $._container_tail),
 
-    enum_declaration: $ => seq(optionalLayout(), 'enum', $._container_tail),
+    enum_declaration: $ => seq(optionalLayout($), 'enum', $._container_tail),
 
     union_declaration: $ => seq(
-      optionalLayout(),
+      optionalLayout($),
       'union',
       choice($._container_tail, seq('(', 'enum', optional($._parenthesized), ')', $._container_body)),
     ),
@@ -660,8 +660,8 @@ module.exports = grammar({
   },
 });
 
-function optionalLayout() {
-  return optional(choice('extern', 'packed', 'bitpack'));
+function optionalLayout($) {
+  return optional(field('layout', choice('extern', 'packed', $.identifier)));
 }
 
 function optionalCommaSep(rule) {

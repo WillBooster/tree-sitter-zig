@@ -90,10 +90,11 @@ rm -rf examples/zig-current
 mkdir -p examples/zig-current
 # bsdtar matches nested paths without GNU flags. BusyBox tar cannot match them with a single glob.
 library="zig-$zig_version/lib"
+compiler="zig-$zig_version/src"
 case $(tar --version 2>/dev/null) in
-  *'GNU tar'*) members=(--wildcards --wildcards-match-slash "$library/*.zig") ;;
-  *bsdtar*) members=("$library/*.zig") ;;
-  *) members=("$library") ;;
+  *'GNU tar'*) members=(--wildcards --wildcards-match-slash "$library/*.zig" "$compiler/*.zig") ;;
+  *bsdtar*) members=("$library/*.zig" "$compiler/*.zig") ;;
+  *) members=("$library" "$compiler") ;;
 esac
 tar -xJf "$archive" --strip-components=1 -C examples/zig-current "${members[@]}"
 
@@ -129,7 +130,7 @@ if grep -q 'timed out' "$output"; then
 fi
 awk -F '\t' '/ERROR|MISSING/{sub(/[[:space:]]+$/, "", $1); print $1}' "$output" | LC_ALL=C sort > "$failures"
 if grep -q '^examples/zig-current/' "$failures"; then
-  echo 'Current Zig library files must parse without errors:' >&2
+  echo 'Current Zig library and compiler files must parse without errors:' >&2
   grep '^examples/zig-current/' "$failures" >&2
   exit 1
 fi
