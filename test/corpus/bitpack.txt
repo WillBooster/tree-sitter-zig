@@ -11,17 +11,51 @@ const U = bitpack union(u8) { a: u8, b: i8 };
   (variable_declaration
     (identifier)
     (struct_declaration
+      layout: (identifier)
       (identifier)
       (container_field
-        (identifier)
-        (identifier))))
+        name: (identifier)
+        type: (identifier))))
   (variable_declaration
     (identifier)
     (union_declaration
+      layout: (identifier)
       (identifier)
       (container_field
-        (identifier)
-        (identifier))
+        name: (identifier)
+        type: (identifier))
       (container_field
-        (identifier)
-        (identifier)))))
+        name: (identifier)
+        type: (identifier)))))
+
+================================================================================
+Bitpack as a field, parameter, and expression
+================================================================================
+
+const Shape = union(enum) { bitpack: u8 };
+fn read(bitpack: Shape) u8 {
+    return bitpack.bitpack;
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (variable_declaration
+    (identifier)
+    (union_declaration
+      (container_field
+        name: (identifier)
+        type: (identifier))))
+  (function_declaration
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        name: (identifier)
+        type: (identifier)))
+    type: (identifier)
+    body: (block
+      (expression_statement
+        (return_expression
+          (field_expression
+            object: (identifier)
+            member: (identifier)))))))
