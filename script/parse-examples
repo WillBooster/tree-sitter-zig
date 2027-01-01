@@ -47,8 +47,6 @@ clone() {
 }
 
 cd "$(dirname "$0")/.."
-# The CLI caches compiled parsers by language name in a directory shared by every checkout and reuses one that is newer
-# than the sources, so this checkout's parser is compiled into a cache of its own.
 export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 
 clone zig https://github.com/ziglang/zig cf90dfd3098bef5b3c22d5ab026173b3c357f2dd '*.zig'
